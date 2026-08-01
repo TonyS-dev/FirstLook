@@ -15,8 +15,13 @@ const FATAL_ERROR_TYPES = new Set(['Quotes']);
  * fatal parse failure for this app and normalizes the result to
  * `ParsedRow[]`.
  *
- * Throws on: an empty file, a header row with no non-empty field, or an
- * unterminated quoted field.
+ * Throws on: an empty file, a header row with no non-empty field, a
+ * single-column result, or an unterminated quoted field. The single-column
+ * case (no delimiter ever found) is the content-based signal that this
+ * isn't actually a CSV: a text/JSON/Markdown file with no commas parses
+ * without error otherwise, just as one nonsense column per line. This
+ * check makes no assumption about which columns exist (that's still
+ * schema-agnostic), only that a real CSV has more than one.
  */
 export function parseCSV(csvText: string): ParsedRow[] {
   if (csvText.trim() === '') {
@@ -44,6 +49,10 @@ export function parseCSV(csvText: string): ParsedRow[] {
 
   if (headers.length === 0 || headers.every(isBlankHeader)) {
     throw new Error('Invalid CSV: no header row was found.');
+  }
+
+  if (headers.length < 2) {
+    throw new Error('Invalid CSV: only found one column. This does not look like a CSV file.');
   }
 
   return result.data.map((row) => {

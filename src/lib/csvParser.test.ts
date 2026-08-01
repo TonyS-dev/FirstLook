@@ -44,6 +44,12 @@ describe('parseCSV', () => {
     expect(() => parseCSV(',,,\nORD-1,Hugo Novak,,\n')).toThrow(/header/i);
   });
 
+  it('rejects a file with only one column (not actually tabular, e.g. a text/JSON/Markdown file)', () => {
+    const text = 'This is just a random text file.\nWith multiple lines.\nNo commas here.\n';
+
+    expect(() => parseCSV(text)).toThrow(/one column/i);
+  });
+
   it('rejects a file with an unterminated quoted field', () => {
     const csv = 'order_id,cust_name\nORD-1,"Hugo Novak\n';
 
