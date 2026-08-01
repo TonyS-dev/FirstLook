@@ -18,9 +18,9 @@ further.
 
 ## 3. Analysis: nulls (~1h)
 
-- [ ] `src/lib/analysis.ts`: `detectNulls`
-- [ ] `src/lib/analysis.test.ts`: blank values, a sentinel value (e.g. `"n/a"`), a column with zero nulls, using real rows from `data/lakeside_orders_sample.csv`
-- [ ] `src/types.ts`: `NullReport`, `ColumnNullStats`
+- [x] `src/lib/analysis.ts`: `detectNulls`
+- [x] `src/lib/analysis.test.ts`: blank values, a sentinel value (e.g. `"n/a"`), a column with zero nulls, using real rows from `data/lakeside_orders_sample.csv`
+- [x] `src/types.ts`: `NullReport`, `ColumnNullStats`
 
 ## 4. Analysis: duplicates/identity (~1.5h)
 

@@ -11,6 +11,7 @@
 
 - [Aug 1, 2026] Giving the AI a concrete, checkable definition of "done" (a stated test suite plus "these cases must pass") made it follow instructions reliably. Task 2's `csvParser.ts` shipped correct on the first pass once the 3 required test cases were named up front.
 - [Aug 1, 2026] A rationale for switching to Papaparse, drafted with another AI tool and relayed here, stated a specific detail about the real sample CSV: two trailing tab-separated "phantom" columns on every row. It wasn't real. Instead of taking that claim at face value, I checked it directly against `data/lakeside_orders_sample.csv` (header field count, byte search for tabs, row count) and caught that it didn't hold. Worth keeping: verify factual claims against the actual file regardless of which AI produced them.
+- [Aug 1, 2026] Before implementing null detection, verified the sentinel value list (`n/a`, `na`, `-`, `null`, `none`) against the full dataset (1,182 rows × 22 columns) instead of trusting the small sample discussed earlier. Confirmed no other placeholder values existed, and explicitly ruled out false positives (`pending` in `ord_status` is real business data, not a placeholder; `0` in `qty`/`disc_pct` are legitimate numeric values, not nulls).
 
 ## Where the AI got something wrong, and how I noticed
 
