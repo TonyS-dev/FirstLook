@@ -18,6 +18,7 @@
 - [Aug 1, 2026] Tends to jump straight to implementation without thinking through design implications first. Corrected by asking it to propose interfaces/design and wait for explicit confirmation before writing any code.
 - [Aug 1, 2026] Overuses em dashes even without that style being requested. Corrected by explicitly asking to avoid them.
 - [Aug 1, 2026] Passing tests isn't proof nothing was missed. In Task 2, `shadcn`'s init script silently merged its default theme into the existing `index.css` instead of replacing it, leaving dead/conflicting rules; the parser's first version was tolerant of arbitrary columns but didn't validate malformed CSV (empty file, no header, unterminated quote) or handle a leading UTF-8 BOM / duplicate headers. Both were caught only by asking for a second, explicit review pass against the planning docs, not by the tests that were already green. Lesson: a human review pass (or asking the AI to re-verify) still matters even when conditions/tests are well defined up front.
+- [Aug 1, 2026] In Task 4, while writing a NUL-byte separator for a row-comparison key in `analysis.ts`, the AI's edit tool embedded an actual raw `0x00` byte into the source file instead of an escape sequence, twice, even on the "fix." Caught because a later edit's exact-string match failed; confirmed with `od -c` and a Python byte check. Fixed by building the character with `String.fromCharCode(0)` instead of any literal or escaped character in source.
 
 ## What I decided to cut, and why
 

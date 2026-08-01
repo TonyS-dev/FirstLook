@@ -24,9 +24,10 @@ further.
 
 ## 4. Analysis: duplicates/identity (~1.5h)
 
-- [ ] `detectDuplicateIdentities` in `analysis.ts`: exact-row duplicates, same-name-different-ID identity conflicts
-- [ ] Tests using real fixtures from the sample CSV
-- [ ] `src/types.ts`: `DuplicateReport`, `ExactDuplicateGroup`, `IdentityDuplicateGroup`
+- [x] `detectDuplicateIdentities` in `analysis.ts`: exact-row duplicates, same-name-different-ID identity conflicts
+- [x] `src/lib/columnResolver.ts`: `resolveNameColumn`/`resolveCustomerIdColumn`, so identity detection never assumes Lakeside's column names (reused by Task 5)
+- [x] Tests using real fixtures from the sample CSV
+- [x] `src/types.ts`: `DuplicateReport`, `ExactDuplicateGroup`, `IdentityDuplicateGroup`
 
 ## 5. Analysis: format inconsistencies (~1.5h)
 

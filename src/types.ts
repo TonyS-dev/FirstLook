@@ -16,3 +16,25 @@ export type NullReport = {
   totalRows: number;
   columns: ColumnNullStats[];
 };
+
+/** Two or more rows identical across every column. */
+export type ExactDuplicateGroup = {
+  rowIndices: number[];
+};
+
+/**
+ * The same customer name mapped to more than one distinct customer ID.
+ * `name` is the first raw (non-normalized) spelling seen for the group;
+ * grouping itself uses a trim+lowercase key. This is a possible identity
+ * conflict, not a certainty: two unrelated customers can share a name.
+ */
+export type IdentityDuplicateGroup = {
+  name: string;
+  customerIds: string[];
+  rowIndices: number[];
+};
+
+export type DuplicateReport = {
+  exactDuplicates: ExactDuplicateGroup[];
+  identityDuplicates: IdentityDuplicateGroup[];
+};
