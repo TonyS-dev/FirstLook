@@ -6,8 +6,8 @@ further.
 
 ## 1. Skill packaging (~0.5h)
 
-- [ ] `/skill/SKILL.md` + short install note
-- [ ] Confirm it's actually active (installed/loaded) before starting task 2
+- [x] `/skill/SKILL.md` + short install note
+- [x] Confirm it's actually active (installed/loaded) before starting task 2
 
 ## 2. Setup + parser (~1h)
 

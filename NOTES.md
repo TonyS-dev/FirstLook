@@ -2,7 +2,14 @@
 
 ## Which AI tools I used, and how
 
-In progress
+- **Claude Code** (Sonnet 5): primary tool for planning and implementation
+  this whole session.
+- **skill-creator** skill (bundled with Claude Code): used to shape
+  `skill/SKILL.md` into a valid, LLM-first skill (required frontmatter,
+  section order) instead of freeform prose.
+- **Engram** (Open Source plugin): persistent memory across the session,
+  used to record decisions (e.g. the skill design and scope calls) so they
+  survive context resets.
 
 ## Something that worked well
 
