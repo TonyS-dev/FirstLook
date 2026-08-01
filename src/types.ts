@@ -38,3 +38,31 @@ export type DuplicateReport = {
   exactDuplicates: ExactDuplicateGroup[];
   identityDuplicates: IdentityDuplicateGroup[];
 };
+
+/** One column, and every distinct date format found in it (2+ means an inconsistency). */
+export type DateFormatFinding = {
+  column: string;
+  formatsSeen: { format: string; rowIndices: number[] }[];
+};
+
+/**
+ * One normalized group of raw spellings that only differ by casing or
+ * separator (space/hyphen/underscore) within a low-cardinality column.
+ * Spelling/abbreviation variants (e.g. "cancelled"/"canceled",
+ * "CA"/"Canada") are a different, out-of-scope problem, not covered here.
+ */
+export type CategoricalVariantFinding = {
+  column: string;
+  variantGroups: { rawValues: string[]; rowIndices: number[] }[];
+};
+
+export type FormatReport = {
+  dateFindings: DateFormatFinding[];
+  categoricalFindings: CategoricalVariantFinding[];
+};
+
+export type AnalysisResult = {
+  nulls: NullReport;
+  duplicates: DuplicateReport;
+  formats: FormatReport;
+};

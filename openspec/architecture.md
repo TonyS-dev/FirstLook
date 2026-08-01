@@ -34,7 +34,7 @@ firstlook/
 │   │   ├── csvParser.test.ts
 │   │   ├── analysis.ts
 │   │   ├── analysis.test.ts
-│   │   ├── columnResolver.ts      # resolves semantic columns (name, customer ID, ...) by header pattern, no schema assumption
+│   │   ├── columnResolver.ts      # resolves semantic columns (name/customer ID by header pattern; date/categorical by value shape), no schema assumption
 │   │   ├── columnResolver.test.ts
 │   │   ├── columnLabels.ts        # heuristic labeler, no LLM call
 │   │   ├── columnLabels.test.ts
@@ -118,7 +118,7 @@ change per file" above: the test lives where the logic it covers lives.
 |---|---|---|
 | `lib/analysis.ts` | Yes | Core deterministic logic, the whole point of the app. 2-3 cases per function using real rows from the sample CSV. |
 | `lib/csvParser.ts` | Yes | Pure logic, and exactly what the brief tests against directly ("we'll try it with a different file"): must not assume Lakeside's 22 columns. |
-| `lib/columnResolver.ts` | Yes | Pure heuristic (header-pattern matching for a semantic role, e.g. "which column is the customer ID"). Same no-schema-assumption requirement as `csvParser.ts`, tested against differently-named headers, not just Lakeside's. Reused by any analysis function that needs to know which column is which without assuming its name. |
+| `lib/columnResolver.ts` | Yes | Two strategies for the same no-schema-assumption problem: header-pattern matching for a semantic role (name/customer ID, where only the header name carries meaning) and value-shape sniffing (date/categorical, where the header name varies too much across domains but the value shape doesn't). Both tested against inputs that don't look like Lakeside's. |
 | `lib/columnLabels.ts` | Yes | Pure heuristic (snake_case → Title Case + abbreviation dictionary). Cases: a common abbreviation resolves (`qty`→Quantity), an unknown token falls back sensibly, a column with no separator still gets Title Case. |
 | `lib/llmClient.ts` | Yes, narrowly | Not "does the LLM answer well", that isn't deterministic or testable that way. Two groups of cases, both mocked, both must degrade to the same graceful fallback (surface the computed findings without the plain-language layer), never crash: (1) network/HTTP failure: timeout, HTTP 500, insufficient quota, inactive API key, model not found; (2) a 200 response whose JSON doesn't match the expected schema (missing field, wrong type), a 200 status alone is not proof the shape is correct. |
 | `components/FindingCard.tsx` | Yes | Asserts the three-part structure (what/why/ask) actually renders. Protects the single biggest differentiator (Presentation Design) from regressing while iterating on styling. |

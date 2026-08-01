@@ -1,7 +1,11 @@
+import { classifyDateFormat, resolveCategoricalColumns, resolveDateColumns } from './columnResolver';
 import type {
+  CategoricalVariantFinding,
   ColumnNullStats,
+  DateFormatFinding,
   DuplicateReport,
   ExactDuplicateGroup,
+  FormatReport,
   IdentityDuplicateGroup,
   NullReport,
   ParsedRow,
@@ -124,5 +128,102 @@ export function detectDuplicateIdentities(
   return {
     exactDuplicates,
     identityDuplicates: detectIdentityDuplicates(rows, nameColumn, idColumn),
+  };
+}
+
+function detectDateFormatFindings(rows: ParsedRow[], dateColumns: string[]): DateFormatFinding[] {
+  const findings: DateFormatFinding[] = [];
+
+  for (const column of dateColumns) {
+    const rowIndicesByFormat = new Map<string, number[]>();
+
+    rows.forEach((row, rowIndex) => {
+      const value = row[column] ?? '';
+      const format = classifyDateFormat(value);
+      if (format === null) {
+        return;
+      }
+      const indices = rowIndicesByFormat.get(format) ?? [];
+      indices.push(rowIndex);
+      rowIndicesByFormat.set(format, indices);
+    });
+
+    if (rowIndicesByFormat.size > 1) {
+      findings.push({
+        column,
+        formatsSeen: [...rowIndicesByFormat.entries()].map(([format, rowIndices]) => ({
+          format,
+          rowIndices,
+        })),
+      });
+    }
+  }
+
+  return findings;
+}
+
+// "-", "_", and repeated spaces all treat the same category as if it
+// were spelled differently. Spelling/abbreviation variants ("cancelled"
+// vs "canceled", "CA" vs "Canada") are a different problem and are
+// deliberately NOT normalized away here, see CategoricalVariantFinding.
+function normalizeForVariantGrouping(value: string): string {
+  return value.trim().toLowerCase().replace(/[-_\s]+/g, ' ');
+}
+
+function detectCategoricalVariantFindings(
+  rows: ParsedRow[],
+  categoricalColumns: string[],
+): CategoricalVariantFinding[] {
+  const findings: CategoricalVariantFinding[] = [];
+
+  for (const column of categoricalColumns) {
+    const groupsByNormalizedValue = new Map<string, { rawValues: Set<string>; rowIndices: number[] }>();
+
+    rows.forEach((row, rowIndex) => {
+      const value = (row[column] ?? '').trim();
+      if (value === '') {
+        return;
+      }
+
+      const key = normalizeForVariantGrouping(value);
+      const group = groupsByNormalizedValue.get(key) ?? {
+        rawValues: new Set<string>(),
+        rowIndices: [],
+      };
+      group.rawValues.add(value);
+      group.rowIndices.push(rowIndex);
+      groupsByNormalizedValue.set(key, group);
+    });
+
+    const variantGroups = [...groupsByNormalizedValue.values()]
+      .filter((group) => group.rawValues.size > 1)
+      .map((group) => ({
+        rawValues: [...group.rawValues],
+        rowIndices: group.rowIndices,
+      }));
+
+    if (variantGroups.length > 0) {
+      findings.push({ column, variantGroups });
+    }
+  }
+
+  return findings;
+}
+
+/**
+ * Date and categorical columns are identified by value shape, not
+ * header name (see columnResolver.ts). A column already recognized as a
+ * date is excluded from the categorical check so it's never reported
+ * under both.
+ */
+export function detectFormatInconsistencies(rows: ParsedRow[]): FormatReport {
+  const dateColumns = resolveDateColumns(rows);
+  const categoricalColumns = resolveCategoricalColumns(rows).filter(
+    (column) => !dateColumns.includes(column),
+  );
+
+  return {
+    dateFindings: detectDateFormatFindings(rows, dateColumns),
+    categoricalFindings: detectCategoricalVariantFindings(rows, categoricalColumns),
   };
 }

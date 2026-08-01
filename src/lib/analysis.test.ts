@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import { parseCSV } from './csvParser';
-import { detectDuplicateIdentities, detectNulls } from './analysis';
+import { detectDuplicateIdentities, detectFormatInconsistencies, detectNulls } from './analysis';
 
 const sampleCsv = readFileSync(
   new URL('../../data/lakeside_orders_sample.csv', import.meta.url),
@@ -62,5 +62,46 @@ describe('detectDuplicateIdentities', () => {
     expect(noId.identityDuplicates).toEqual([]);
     // Exact-row duplicates don't depend on name/ID columns, so they're unaffected.
     expect(noName.exactDuplicates.length).toBeGreaterThan(0);
+  });
+});
+
+describe('detectFormatInconsistencies', () => {
+  it('finds a multi-format date column (real order_dt, 6 distinct formats)', () => {
+    const report = detectFormatInconsistencies(sampleRows);
+    const orderDt = report.dateFindings.find((f) => f.column === 'order_dt');
+
+    expect(orderDt).toBeDefined();
+    const formats = orderDt?.formatsSeen.map((f) => f.format).sort();
+    expect(formats).toEqual(
+      [
+        'DD-MM-YYYY',
+        'MM/DD/YYYY',
+        'Mon D, YYYY',
+        'Unix timestamp',
+        'YYYY-MM-DD',
+        'YYYY-MM-DD HH:MM:SS',
+      ].sort(),
+    );
+  });
+
+  it('excludes a clean date column as contrast (real ship_dt, single format)', () => {
+    const report = detectFormatInconsistencies(sampleRows);
+
+    expect(report.dateFindings.some((f) => f.column === 'ship_dt')).toBe(false);
+  });
+
+  it('finds a categorical column with casing/separator variants (real chnl)', () => {
+    const report = detectFormatInconsistencies(sampleRows);
+    const chnl = report.categoricalFindings.find((f) => f.column === 'chnl');
+
+    expect(chnl).toBeDefined();
+    const mobileAppGroup = chnl?.variantGroups.find((g) =>
+      g.rawValues.includes('mobile_app'),
+    );
+    expect(mobileAppGroup?.rawValues).toEqual(
+      expect.arrayContaining(['Mobile App', 'mobile_app', 'mobile app']),
+    );
+    const inStoreGroup = chnl?.variantGroups.find((g) => g.rawValues.includes('In-Store'));
+    expect(inStoreGroup?.rawValues).toEqual(expect.arrayContaining(['In-Store', 'in store']));
   });
 });

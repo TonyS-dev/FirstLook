@@ -31,9 +31,10 @@ further.
 
 ## 5. Analysis: format inconsistencies (~1.5h)
 
-- [ ] `detectFormatInconsistencies` in `analysis.ts`: multiple date formats in one column, categorical casing/whitespace variants
-- [ ] Tests using real fixtures (multi-format date column, a clean date column as contrast, a categorical column with case variants)
-- [ ] `src/types.ts`: `FormatReport`, `DateFormatFinding`, `CategoricalVariantFinding`, `AnalysisResult` (assembles all three reports)
+- [x] `detectFormatInconsistencies` in `analysis.ts`: multiple date formats in one column, categorical casing/whitespace variants
+- [x] `src/lib/columnResolver.ts`: `resolveDateColumns`/`resolveCategoricalColumns`/`classifyDateFormat`, value-shape based (not header-name based, unlike the name/ID resolvers), so date/categorical detection never assumes Lakeside's column names or count
+- [x] Tests using real fixtures (multi-format date column, a clean date column as contrast, a categorical column with case variants)
+- [x] `src/types.ts`: `FormatReport`, `DateFormatFinding`, `CategoricalVariantFinding`, `AnalysisResult` (assembles all three reports)
 
 ## 6. Column labels + LLM integration + fallback (~1.5h)
 
