@@ -48,6 +48,14 @@ function titleCase(token: string): string {
   return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
 }
 
+// The one place that resolves "column header" -> "human label" once
+// ColumnLabel[] already exists, reused everywhere a translated name is
+// needed (fallback narratives, technical detail, finding text) instead of
+// each caller re-implementing the same find().
+export function getColumnLabel(column: string, columnLabels: ColumnLabel[]): string {
+  return columnLabels.find((c) => c.column === column)?.label ?? column;
+}
+
 export function labelColumns(headers: string[]): ColumnLabel[] {
   return headers.map((column) => {
     const tokens = column.split(/[-_\s]+/).filter((token) => token.length > 0);

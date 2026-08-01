@@ -5,6 +5,7 @@ import {
   resolveCustomerIdColumn,
   resolveDateColumns,
   resolveNameColumn,
+  resolveNumericColumns,
 } from './columnResolver';
 import type { ParsedRow } from '../types';
 
@@ -102,5 +103,34 @@ describe('resolveCategoricalColumns', () => {
     }));
 
     expect(resolveCategoricalColumns(rows)).toEqual(['chnl']);
+  });
+});
+
+describe('resolveNumericColumns', () => {
+  it('resolves a plain numeric column', () => {
+    const rows = rowsOf(['unit_price', 'prod_sku'], [
+      ['46.6', 'SKU-1751'],
+      ['12', 'SKU-1216'],
+    ]);
+
+    expect(resolveNumericColumns(rows)).toEqual(['unit_price']);
+  });
+
+  it('resolves a numeric column with a trailing percent sign (disc_pct)', () => {
+    const rows = rowsOf(['disc_pct'], [['5%'], ['0%'], ['12.5%']]);
+
+    expect(resolveNumericColumns(rows)).toEqual(['disc_pct']);
+  });
+
+  it('does not resolve a mixed alphanumeric column (postal codes, some purely numeric)', () => {
+    const rows = rowsOf(['ship_postal'], [['V9A 3E2'], ['90210'], ['M4B 1B3'], ['K1A 0B1']]);
+
+    expect(resolveNumericColumns(rows)).toEqual([]);
+  });
+
+  it('does not resolve a free-text column', () => {
+    const rows = rowsOf(['svc_notes'], [['Order placed in store'], ['Tracking confusion']]);
+
+    expect(resolveNumericColumns(rows)).toEqual([]);
   });
 });
