@@ -66,3 +66,68 @@ export type AnalysisResult = {
   duplicates: DuplicateReport;
   formats: FormatReport;
 };
+
+/** A column's best-effort label, always safe to show even without the LLM. */
+export type ColumnLabel = {
+  column: string;
+  label: string;
+  /** false = an unrecognized token, worth an LLM hypothesis instead of trusting the label as-is. */
+  resolved: boolean;
+};
+
+/**
+ * Ties an LLM-written narrative back to one specific finding. Mirrors the
+ * report shapes in AnalysisResult rather than a separate unified Finding
+ * type (that flattening is presentation-layer glue, not this module's job).
+ *
+ * exactDuplicate/identityDuplicate carry no identifying field, unlike the
+ * other three kinds: there is at most one narrative for each (an
+ * aggregate, "20 groups of exact duplicates" rather than one narrative
+ * per group), so it corresponds to the entire
+ * `duplicates.exactDuplicates` / `duplicates.identityDuplicates` array,
+ * not one item in it. The per-group/per-name counts, examples, and
+ * "Where" caption are computed straight from AnalysisResult by the UI,
+ * same as every other kind -- never carried in the narrative itself, so
+ * the LLM has no number to invent or misalign here either.
+ */
+export type FindingNarrative =
+  | { kind: 'null'; column: string; whyItMatters: string; whatToAsk: string }
+  | { kind: 'exactDuplicate'; whyItMatters: string; whatToAsk: string }
+  | { kind: 'identityDuplicate'; whyItMatters: string; whatToAsk: string }
+  | { kind: 'dateFormat'; column: string; whyItMatters: string; whatToAsk: string }
+  | { kind: 'categoricalVariant'; column: string; whyItMatters: string; whatToAsk: string };
+
+/**
+ * The identity of one finding that needs a narrative, without the text
+ * itself: same discriminant/identifying fields as FindingNarrative, minus
+ * whyItMatters/whatToAsk. Computed deterministically from AnalysisResult
+ * (how many findings exist, and which ones) so the LLM only fills in the
+ * human text for a fixed, code-decided list instead of choosing how many
+ * narratives to produce or which findings to cover.
+ */
+export type FindingKey =
+  | { kind: 'null'; column: string }
+  | { kind: 'exactDuplicate' }
+  | { kind: 'identityDuplicate' }
+  | { kind: 'dateFormat'; column: string }
+  | { kind: 'categoricalVariant'; column: string };
+
+export type ColumnHypothesis = {
+  column: string;
+  label: string;
+  confident: boolean;
+};
+
+export type KickoffQuestionGroup = {
+  theme: string;
+  questions: string[];
+};
+
+export type LlmInsights = {
+  verdict: string;
+  columnHypotheses: ColumnHypothesis[];
+  findingNarratives: FindingNarrative[];
+  kickoffQuestionGroups: KickoffQuestionGroup[];
+};
+
+export type LlmResult = { status: 'ok'; insights: LlmInsights } | { status: 'fallback'; reason: string };

@@ -38,11 +38,20 @@ further.
 
 ## 6. Column labels + LLM integration + fallback (~1.5h)
 
-- [ ] `src/lib/columnLabels.ts`: heuristic labeler (snake_case → Title Case + small abbreviation dictionary)
-- [ ] `src/lib/columnLabels.test.ts`: a known abbreviation resolves, an unresolved token falls back sensibly, a column with no separator
-- [ ] `src/lib/llmClient.ts`: one structured Claude API call. Input: `AnalysisResult` + only the column names `columnLabels.ts` left unresolved. Output: `columnHypotheses`, `verdict`, `findingNarratives`, `kickoffQuestionGroups`
-- [ ] Response validated against a schema before any field is trusted
-- [ ] `src/lib/llmClient.test.ts`: timeout, HTTP 500, insufficient quota, inactive API key, model not found, and a 200 response with malformed/incomplete JSON, all falling back to the same graceful degraded state
+- [x] `src/lib/columnLabels.ts`: heuristic labeler (snake_case → Title Case + small abbreviation dictionary)
+- [x] `src/lib/columnLabels.test.ts`: a known abbreviation resolves, an unresolved token falls back sensibly, a column with no separator
+- [x] `src/lib/llmClient.ts`: one structured LLM call, provider-agnostic shared module (zod schema, `LlmProvider` type, prompt builder). Input: `AnalysisResult` + only the column names `columnLabels.ts` left unresolved. Output: `columnHypotheses`, `verdict`, `findingNarratives`, `kickoffQuestionGroups`
+- [x] `src/lib/anthropicProvider.ts`: `LlmProvider` implementation for Claude (tool use, forced tool_choice). Model: `claude-haiku-4-5` for now, Task 7b's `ApiKeyInput.tsx` will let the user pick
+- [x] `src/lib/geminiProvider.ts`: `LlmProvider` implementation for Gemini (Interactions API, `response_format` schema), added so testing doesn't require Anthropic credit. Model: `gemini-3.5-flash`
+- [x] Response validated against a zod schema before any field is trusted, same for both providers
+- [x] `listRequiredFindingKeys`/`hasCompleteFindingCoverage` in `llmClient.ts`: findingNarratives count/coverage is decided in code from `AnalysisResult`, not left to the LLM. Caught in real manual testing (not the mocked unit tests): a schema-valid response merged two real null-column findings into one narrative, silently dropping one from the array `Dashboard`/`FindingCard` will iterate over. Both providers now reject a response that doesn't cover every real finding exactly once
+- [x] Second iteration on the same fix, also caught in manual testing: one-narrative-per-instance for `exactDuplicate`/`identityDuplicate` produced 62 near-identical narratives out of 82 total against the real sample CSV (20 duplicate groups + 42 identity conflicts), a raw table dump proposal.md's Presentation Design explicitly rules out. Regranularized to one aggregate narrative per kind (not per group/name) for those two, still one-per-column for null/dateFormat/categoricalVariant; `summarizeForPrompt` now pre-aggregates the duplicate/identity facts (count, total rows affected, a few examples) in code instead of sending the raw per-instance list for the LLM to summarize. Down to 22 narratives against the real CSV (verified), from 82
+- [x] `hasExactColumnHypothesisCoverage` in `llmClient.ts`: same discipline applied to `columnHypotheses`. Manual testing (real CSV) sent exactly 1 unresolved column (`cust_seg_cd`) but got 17, then 7, hypotheses back across two runs -- the LLM was relabeling columns `columnLabels.ts` already resolved with zero inference, contradicting proposal.md's "only for the unresolved columns handed to it". Both providers now reject a response whose `columnHypotheses` doesn't exactly match `unresolvedColumns`. Also tightened `buildPromptText`'s `categoricalVariant` instruction: a prior real response described a column's N legitimate business categories as "N redundant sets", which reads as categories being duplicates of each other rather than each having casing/spelling variants
+- [x] `src/lib/anthropicProvider.test.ts` + `src/lib/geminiProvider.test.ts`: timeout, HTTP 500/non-completed status, insufficient quota, inactive API key, model not found, a 200/completed response with malformed/incomplete JSON, a schema-valid response with incomplete finding coverage, and a schema-valid response with a hypothesis for an already-resolved column, all falling back to the same graceful degraded state
+- [x] `src/lib/llmClient.test.ts`: `listRequiredFindingKeys` and `hasCompleteFindingCoverage` directly (exact match, merged/missing column finding, one-narrative-per-group instead of one aggregate, duplicated narrative, invented narrative, no-duplicates-at-all case), plus `hasExactColumnHypothesisCoverage` (exact match, hypothesis for an already-resolved column, missing hypothesis, duplicated hypothesis, all-resolved case)
+- [x] `src/types.ts`: `ColumnLabel`, `FindingNarrative`, `FindingKey`, `ColumnHypothesis`, `KickoffQuestionGroup`, `LlmInsights`, `LlmResult`
+- [x] New dependency: `@google/genai` (alongside `@anthropic-ai/sdk`, `zod`)
+- [x] New dependencies: `@anthropic-ai/sdk`, `zod`
 
 ## 7a. Apply theme + severity variables (~0.5h)
 
