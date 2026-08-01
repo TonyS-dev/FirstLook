@@ -55,9 +55,9 @@ further.
 
 ## 7a. Apply theme + severity variables (~0.5h)
 
-- [ ] `npx shadcn@latest add https://tweakcn.com/r/themes/northern-lights.json` (per `architecture.md`'s Theme section)
-- [ ] Severity CSS variables added, separate from the theme tokens, per `architecture.md`'s Severity System section
-- [ ] No component built yet; confirm both sets of variables render correctly on a throwaway element before moving to 7b
+- [x] `npx shadcn@latest add https://tweakcn.com/r/themes/northern-lights.json` (per `architecture.md`'s Theme section). Clean replace this time, no leftover dead CSS to clean up (unlike Task 2's `shadcn init`)
+- [x] Severity CSS variables added, separate from the theme tokens, per `architecture.md`'s Severity System section. `--severity-warning` (the TBD in `architecture.md`) resolved to Tailwind's real `amber-600` value (`oklch(0.666 0.179 58.318)`, checked in `node_modules/tailwindcss/theme.css`, not guessed from memory), picked over `amber-500` for lightness parity with `--destructive`/`--primary`. Also added `--severity-critical-foreground`/`--severity-warning-foreground`/`--severity-ok-foreground`, each the higher-contrast option of {white, dark} verified against real WCAG luminance math (not eyeballed): critical white 3.76:1, warning dark 3.96:1, ok dark 4.15:1. Defined as fixed literals, not `var(--foreground)`/`var(--primary-foreground)`, since those theme tokens invert in `.dark` but these backgrounds don't. None reach the 4.5:1 AA-normal-text tier at this saturation, only the 3:1 large-text/UI-component tier: fine for badges/icons/borders, a tinted-background pair would be needed for body-sized text, deferred to 7b if it comes up
+- [x] No component built yet; confirmed both sets of variables (background + foreground) rendered correctly on a throwaway 3-swatch element in `App.tsx`, visually verified by the user in the browser via the already-running dev server, then reverted `App.tsx` back to the placeholder
 
 ## 7b. Presentation components (~1.5h)
 
