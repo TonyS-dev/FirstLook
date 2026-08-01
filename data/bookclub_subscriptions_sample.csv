@@ -1,0 +1,51 @@
+sub_id,signup_dt,renewal_dt,member_id,member_name,member_email,plan_tier,book_genre,qty,unit_price,disc_pct,total_paid,currency,channel,payment_method,sub_status,ship_country,ship_region,ship_postal,rating,member_notes
+SUB-2001,Jan 15, 2024,2024-02-15,MEM-3001,Carla Restrepo,CARLA.RESTREPO@EXAMPLE.COM,GOLD,mystery,2,18.5,10%,33.3,usd,web,credit_card,Active,colombia,antioquia,050001,5,Requested gift wrap for first shipment.
+SUB-2002,03-22-2024,2024-04-22,MEM-3002,Tomas Reyes,tomas.reyes@example.com,silver,Sci-Fi,1,12.99,0,12.99,USD,app,debit_card,active,CO,Atlantico,080001,,
+SUB-2003,2024-05-10,2024-06-11,MEM-3003,Marina Ortiz,marina78@mailinator.com,,fantasy,3,45.0,15 %,38.25,USD,web,PayPal,PAUSED,co,bolivar,130001,4,Wants to skip next two shipments.
+SUB-2004,2024-07-02,2024-08-02,MEM-3004,Julian Vega,julian.vega@example.com,Gold,Fantasy,1,18.5,0,18.5,cad,store,credit_card,active,canada,ontario,M5H2N2,3,Late delivery last cycle, requested refund of shipping.
+SUB-2005,Aug 19, 2024,2024-09-19,MEM-3005,Julian Vega,jvega99@mailinator.com,gold,fantasy,1,18.5,0,18.5,CAD,web,debit_card,ACTIVE,CAN,ON,M5H 2N2,,Possible duplicate account, same name different email.
+SUB-2006,09-30-2024,2024-10-30,MEM-3006,Renata Silva,renata.silva@example.com,SILVER,romance,2,12.99,5%,24.68,USD,app,apple_pay,cancelled,us,TX,73301,2,Cancelled due to repeated late shipments.
+SUB-2007,2024-11-05,2024-12-05,MEM-3007,,diego.paz@example.com,Bronze,non-fiction,1,9.99,0,9.99,USD,web,credit_card,active,U.S.,NY,10001,5,
+SUB-2008,12/18/2024,2025-01-18,MEM-3008,Ines Fajardo,INES.FAJARDO@EXAMPLE.COM,gold,Mystery,4,18.5,10%,66.6,usd,marketplace,CC,active,United States,california,90001,4,Third reorder this year, loyal member.
+SUB-2009,2025-01-07,2025-02-07,MEM-3009,Hector Nunez,hector_n@testmail.org,silver,sci-fi,1,12.99,,12.99,USD,web,debit_card,PENDING,us,wa,98101,,Payment still processing.
+SUB-2010,2025-02-14,2025-03-14,MEM-3010,Paula Duarte,paula.duarte@example.com,Bronze,Non-Fiction,2,9.99,0,19.98,USD,store,credit_card,active,U.S.,tx,75001,3,
+SUB-2011,03-01-2025,2025-04-01,MEM-3011,Andres Cifuentes,andres.c@example.com,X9,fantasy,1,18.5,20 %,14.8,USD,web,PayPal,active,us,fl,33101,5,
+SUB-2012,2025-04-20,2025-05-20,MEM-3012,Andres Cifuentes,acifuentes@mailinator.com,gold,Fantasy,1,18.5,20%,14.8,USD,app,PayPal,active,US,FL,33101,5,Duplicate signup, refunded one cycle.
+SUB-2013,2025-05-11,2025-06-11,MEM-3013,Camila Rueda,camila.rueda@example.com,silver,mystery,-,12.99,0,,USD,web,credit_card,active,us,co,80201,4,
+SUB-2014,2025-06-02,2025-07-02,MEM-3014,Camila Rueda,camila.rueda@example.com,silver,mystery,1,12.99,0,12.99,USD,web,credit_card,active,us,co,80201,4,
+SUB-2015,Jun 25, 2025,2025-07-25,MEM-3015,Bruno Salas,bruno.salas@example.com,GOLD,romance,2,18.5,0,37.0,USD,marketplace,debit_card,Active,us,az,85001,,
+SUB-2016,2025-07-01,2025-08-01,MEM-3016,Lucia Franco,lucia.franco@example.com,bronze,Sci-Fi,1,9.99,0,9.99,USD,web,apple_pay,active,us,nv,89101,5,
+SUB-2017,07-15-2025,2025-08-15,MEM-3017,Oscar Beltran,oscar.b@testmail.org,Silver,non-fiction,150,12.99,0,1948.5,USD,store,credit_card,pending,us,or,97201,,Bulk order for corporate book club, flagged for review.
+SUB-2018,2025-01-30,2025-02-28,MEM-3018,Valentina Rios,valentina.rios@example.com,gold,Mystery,1,18.5,10%,16.65,USD,web,credit_card,active,us,ut,84101,4,
+SUB-2019,2025-02-11,2025-03-11,MEM-3019,Sebastian Toro,,silver,fantasy,2,12.99,0,25.98,USD,app,debit_card,active,us,id,83701,3,No email on file, contacted via phone.
+SUB-2020,2025-03-19,2025-04-19,MEM-3020,Gabriela Nino,gabriela.nino@example.com,Bronze,Romance,1,9.99,0,9.99,USD,web,PayPal,cancelled,us,mt,59101,2,Requested cancellation after one cycle.
+SUB-2021,04-02-2025,2025-05-02,MEM-3021,Felipe Aranda,felipe.aranda@example.com,gold,fantasy,1,18.5,0,18.5,USD,store,credit_card,active,us,wy,82001,5,
+SUB-2022,2025-05-08,2025-06-08,MEM-3022,Natalia Cortes,natalia.cortes@example.com,,mystery,2,12.99,5 %,24.68,USD,web,credit_card,active,us,nm,87101,,
+SUB-2023,2025-06-16,2025-07-16,MEM-3023,Ricardo Peña,ricardo.pena@example.com,silver,Sci-Fi,1,12.99,0,12.99,usd,app,debit_card,ACTIVE,us,ks,66101,4,
+SUB-2024,Jul 04, 2025,2025-08-04,MEM-3024,Monica Vargas,MONICA.VARGAS@EXAMPLE.COM,gold,romance,3,18.5,15%,47.175,USD,web,credit_card,active,us,ne,68101,5,
+SUB-2025,2025-01-01,2025-02-01,MEM-3025,Daniel Osorio,daniel.osorio@example.com,bronze,non-fiction,1,9.99,0,9.99,USD,store,apple_pay,active,us,sd,57101,3,
+SUB-2026,08-22-2025,2025-09-22,MEM-3026,Isabel Mora,isabel.mora@example.com,Gold,Fantasy,1,18.5,0,18.5,USD,web,credit_card,active,us,nd,58101,,
+SUB-2027,2025-02-25,2025-03-25,MEM-3027,Cristian Duque,cristian.duque@example.com,silver,mystery,2,12.99,0,25.98,USD,app,debit_card,active,us,mn,55101,4,
+SUB-2028,2025-03-30,2025-04-30,MEM-3028,Alejandra Pinto,alejandra.pinto@example.com,BRONZE,Romance,1,9.99,0,9.99,USD,web,PayPal,active,us,wi,53201,5,
+SUB-2029,2025-04-11,2025-05-11,MEM-3029,Mateo Guerra,mateo.guerra@example.com,gold,sci-fi,1,18.5,10%,16.65,USD,store,credit_card,pending,us,mi,48201,,Payment declined twice before going through.
+SUB-2030,05-19-2025,2025-06-19,MEM-3030,Sofia Camacho,sofia.camacho@example.com,silver,Non-Fiction,2,12.99,0,25.98,USD,web,debit_card,active,us,in,46201,3,
+SUB-2031,2025-06-27,2025-07-27,MEM-3031,Nicolas Vera,nicolas.vera@example.com,,mystery,1,12.99,0,12.99,USD,app,credit_card,active,us,il,60601,4,
+SUB-2032,Jul 30, 2025,2025-08-30,MEM-3032,Adriana Salcedo,adriana.salcedo@example.com,bronze,fantasy,1,9.99,0,9.99,USD,web,apple_pay,active,us,mo,63101,,
+SUB-2033,2025-01-18,2025-02-17,MEM-3033,Simon Lozano,simon.lozano@example.com,gold,Sci-Fi,1,18.5,20 %,14.8,USD,store,credit_card,cancelled,us,ar,72201,2,Cancelled, dissatisfied with book selection.
+SUB-2034,2025-02-05,2025-03-05,MEM-3034,Teresa Molano,teresa.molano@example.com,silver,romance,3,12.99,0,38.97,USD,web,debit_card,active,us,la,70112,5,
+SUB-2035,03-14-2025,2025-04-14,MEM-3035,Esteban Rojas,esteban.rojas@example.com,Bronze,non-fiction,1,9.99,0,9.99,USD,app,PayPal,active,us,ok,73101,4,
+SUB-2036,2025-04-22,2025-05-22,MEM-3036,Laura Guzman,laura.guzman@example.com,gold,mystery,2,18.5,10%,33.3,USD,web,credit_card,active,us,tn,37201,,
+SUB-2037,2025-05-30,2025-06-30,MEM-3037,Pablo Escobar Jr,pablo.escobarjr@example.com,silver,Fantasy,1,12.99,0,12.99,USD,store,credit_card,active,us,ky,40201,3,Name flagged by internal system, false positive.
+SUB-2038,Jun 08, 2025,2025-07-08,MEM-3038,Veronica Prieto,veronica.prieto@example.com,BRONZE,sci-fi,1,9.99,0,9.99,USD,web,debit_card,active,us,ms,39201,5,
+SUB-2039,2025-07-16,2025-08-16,MEM-3039,Ivan Correa,ivan.correa@example.com,gold,Romance,1,18.5,0,18.5,USD,app,apple_pay,active,us,al,35201,4,
+SUB-2040,08-24-2025,2025-09-24,MEM-3040,Diana Herrera,diana.herrera@example.com,,non-fiction,2,9.99,0,19.98,USD,web,credit_card,active,us,ga,30301,,
+SUB-2041,2025-01-09,2025-02-09,MEM-3041,Manuel Ibarra,manuel.ibarra@example.com,silver,mystery,1,12.99,0,12.99,USD,store,credit_card,active,us,sc,29201,3,
+SUB-2042,2025-02-17,2025-03-17,MEM-3042,Fernanda Leon,fernanda.leon@example.com,gold,Fantasy,1,18.5,15%,15.725,USD,web,debit_card,active,us,nc,27601,5,
+SUB-2043,Mar 25, 2025,2025-04-25,MEM-3043,Ricardo Peña,ricardo.pena@example.com,silver,Sci-Fi,1,12.99,0,12.99,usd,app,debit_card,active,us,ks,66101,4,Same member as SUB-2023, renewal cycle.
+SUB-2044,2025-04-02,2025-05-02,MEM-3044,Beatriz Nunez,beatriz.nunez@example.com,bronze,romance,1,9.99,0,9.99,USD,web,PayPal,active,us,va,23218,,
+SUB-2045,05-11-2025,2025-06-11,MEM-3045,Alberto Cruz,alberto.cruz@example.com,gold,non-fiction,1,18.5,0,18.5,USD,store,credit_card,active,us,wv,25301,4,
+SUB-2046,2025-06-19,2025-07-19,MEM-3046,Claudia Restrepo,claudia.restrepo@example.com,silver,mystery,2,12.99,0,25.98,USD,web,debit_card,active,us,md,21201,3,
+SUB-2047,2025-07-27,2025-08-27,MEM-3047,Jorge Salinas,jorge.salinas@example.com,,Fantasy,1,,0,,USD,app,credit_card,pending,us,de,19901,,Price not yet confirmed by system.
+SUB-2048,Aug 04, 2025,2025-09-04,MEM-3048,Patricia Vidal,patricia.vidal@example.com,bronze,sci-fi,1,9.99,0,9.99,USD,web,apple_pay,active,us,ri,02901,5,
+SUB-2049,2025-01-13,2025-02-13,MEM-3049,Gustavo Pardo,gustavo.pardo@example.com,gold,Romance,3,18.5,10%,49.95,USD,store,credit_card,active,us,ct,06101,4,
+SUB-2050,02-21-2025,2025-03-21,MEM-3050,Silvia Osorno,silvia.osorno@example.com,silver,non-fiction,1,12.99,0,12.99,USD,web,debit_card,active,us,nh,03301,,

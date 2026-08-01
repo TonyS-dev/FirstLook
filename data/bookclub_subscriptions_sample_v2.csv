@@ -1,0 +1,21 @@
+sub_id,signup_dt,renewal_dt,member_id,member_name,member_email,plan_tier,book_genre,qty,unit_price,disc_pct,total_paid,currency,channel,payment_method,sub_status,ship_country,ship_region,ship_postal,rating,member_notes
+SUB-2001,"Jan 15, 2024",2024-02-15,MEM-3001,Carla Restrepo,CARLA.RESTREPO@EXAMPLE.COM,GOLD,mystery,2,18.5,10%,33.3,usd,web,credit_card,Active,colombia,antioquia,50001,5,Requested gift wrap for first shipment.
+SUB-2002,03-22-2024,2024-04-22,MEM-3002,Tomas Reyes,tomas.reyes@example.com,silver,Sci-Fi,1,12.99,0,12.99,USD,app,debit_card,active,CO,Atlantico,80001,1,
+SUB-2003,2024-05-10,2024-06-11,MEM-3003,Marina Ortiz,marina78@mailinator.com,,fantasy,3,45,15 %,38.25,USD,web,PayPal,PAUSED,co,bolivar,130001,4,Wants to skip next two shipments.
+SUB-2004,2024-07-02,2024-08-02,MEM-3004,Julian Vega,julian.vega@example.com,Gold,Fantasy,1,18.5,0,18.5,cad,store,credit_card,active,canada,ontario,M5H2N2,3,"Late delivery last cycle, requested refund of shipping."
+SUB-2005,"Aug 19, 2024",2024-09-19,MEM-3005,Julian Vega,jvega99@mailinator.com,gold,fantasy,1,18.5,0,18.5,CAD,web,debit_card,ACTIVE,CAN,ON,M5H 2N2,2,"Possible duplicate account, same name different email."
+SUB-2006,09-30-2024,2024-10-30,MEM-3006,Renata Silva,renata.silva@example.com,SILVER,romance,2,12.99,5%,24.68,USD,app,apple_pay,cancelled,us,TX,73301,2,Cancelled due to repeated late shipments.
+SUB-2007,2024-11-05,2024-12-05,MEM-3007,,diego.paz@example.com,Bronze,non-fiction,1,9.99,0,9.99,USD,web,credit_card,active,U.S.,NY,10001,5,
+SUB-2008,12/18/2024,2025-01-18,MEM-3008,Ines Fajardo,INES.FAJARDO@EXAMPLE.COM,gold,Mystery,4,18.5,10%,66.6,usd,marketplace,CC,active,United States,california,90001,4,"Third reorder this year, loyal member."
+SUB-2009,2025-01-07,2025-02-07,MEM-3009,Hector Nunez,hector_n@testmail.org,silver,sci-fi,1,12.99,,12.99,USD,web,debit_card,PENDING,us,wa,98101,3,Payment still processing.
+SUB-2010,2025-02-14,2025-03-14,MEM-3010,Paula Duarte,paula.duarte@example.com,Bronze,Non-Fiction,2,9.99,0,19.98,USD,store,credit_card,active,U.S.,tx,75001,3,
+SUB-2011,03-01-2025,2025-04-01,MEM-3011,Andres Cifuentes,andres.c@example.com,X9,fantasy,1,18.5,20 %,14.8,USD,web,PayPal,active,us,fl,33101,5,
+SUB-2012,2025-04-20,2025-05-20,MEM-3012,Andres Cifuentes,acifuentes@mailinator.com,gold,Fantasy,1,18.5,20%,14.8,USD,app,PayPal,active,US,FL,33101,5,"Duplicate signup, refunded one cycle."
+SUB-2013,2025-05-11,2025-06-11,MEM-3013,Camila Rueda,camila.rueda@example.com,silver,mystery,-,12.99,0,,USD,web,credit_card,active,us,co,80201,4,
+SUB-2014,2025-06-02,2025-07-02,MEM-3014,Camila Rueda,camila.rueda@example.com,silver,mystery,1,12.99,0,12.99,USD,web,credit_card,active,us,co,80201,4,
+SUB-2015,"Jun 25, 2025",2025-07-25,MEM-3015,Bruno Salas,bruno.salas@example.com,GOLD,romance,2,18.5,0,37,USD,marketplace,debit_card,Active,us,az,85001,4,
+SUB-2016,2025-07-01,2025-08-01,MEM-3016,Lucia Franco,lucia.franco@example.com,bronze,Sci-Fi,1,9.99,0,9.99,USD,web,apple_pay,active,us,nv,89101,5,
+SUB-2017,07-15-2025,2025-08-15,MEM-3017,Oscar Beltran,oscar.b@testmail.org,Silver,non-fiction,150,12.99,0,1948.5,USD,store,credit_card,pending,us,or,97201,5,"Bulk order for corporate book club, flagged for review."
+SUB-2018,2025-01-30,2025-02-28,MEM-3018,Valentina Rios,valentina.rios@example.com,gold,Mystery,1,18.5,10%,16.65,USD,web,credit_card,active,us,ut,84101,4,
+SUB-2019,2025-02-11,2025-03-11,MEM-3019,Sebastian Toro,,silver,fantasy,2,12.99,0,25.98,USD,app,debit_card,active,us,id,83701,3,"No email on file, contacted via phone."
+SUB-2020,2025-03-19,2025-04-19,MEM-3020,Gabriela Nino,gabriela.nino@example.com,Bronze,Romance,1,9.99,0,9.99,USD,web,PayPal,cancelled,us,mt,59101,2,Requested cancellation after one cycle.

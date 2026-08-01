@@ -1,0 +1,21 @@
+sub_id,signup_dt,renewal_dt,member_id,member_name,member_email,plan_tier,book_genre,qty,unit_price,disc_pct,total_paid,currency,channel,payment_method,sub_status,ship_country,ship_region,ship_postal,rating,member_notes
+SUB-3001,2025-01-05,2025-02-05,MEM-4001,Carla Restrepo,carla.restrepo@example.com,Gold,Mystery,1,18.5,10%,16.65,USD,Web,Credit Card,Active,US,CA,90001,5,First shipment arrived early.
+SUB-3002,2025-01-08,2025-02-08,MEM-4002,Tomas Reyes,tomas.reyes@example.com,Silver,Sci-Fi,2,12.99,0,25.98,USD,App,Debit Card,Active,US,TX,73301,4,Enjoyed the genre selection.
+SUB-3003,2025-01-11,2025-02-11,MEM-4003,Marina Ortiz,marina.ortiz@example.com,Bronze,Fantasy,1,9.99,0,9.99,USD,Web,PayPal,Active,US,NY,10001,5,No issues reported.
+SUB-3004,2025-01-14,2025-02-14,MEM-4004,Julian Vega,julian.vega@example.com,Gold,Romance,1,18.5,15%,15.73,USD,Store,Credit Card,Active,CA,ON,M5H2N2,4,Requested gift wrap.
+SUB-3005,2025-01-17,2025-02-17,MEM-4005,Renata Silva,renata.silva@example.com,Silver,Non-Fiction,3,12.99,0,38.97,USD,App,Apple Pay,Active,US,WA,98101,5,Loves the monthly picks.
+SUB-3006,2025-01-20,2025-02-20,MEM-4006,Diego Paz,diego.paz@example.com,Bronze,Mystery,1,9.99,0,9.99,USD,Web,Credit Card,Active,US,NV,89101,3,Delivery was on time.
+SUB-3007,2025-01-23,2025-02-23,MEM-4007,Ines Fajardo,ines.fajardo@example.com,Gold,Sci-Fi,2,18.5,10%,33.3,USD,Marketplace,Debit Card,Active,US,OR,97201,5,Great customer service.
+SUB-3008,2025-01-26,2025-02-26,MEM-4008,Hector Nunez,hector.nunez@example.com,Silver,Fantasy,1,12.99,0,12.99,USD,Web,PayPal,Active,US,UT,84101,4,Happy with the subscription.
+SUB-3009,2025-01-29,2025-02-28,MEM-4009,Paula Duarte,paula.duarte@example.com,Bronze,Romance,1,9.99,0,9.99,USD,App,Credit Card,Active,US,ID,83701,5,Recommended to a friend.
+SUB-3010,2025-02-01,2025-03-01,MEM-4010,Andres Cifuentes,andres.cifuentes@example.com,Gold,Non-Fiction,2,18.5,20%,29.6,USD,Store,Debit Card,Active,US,MT,59101,4,Good packaging quality.
+SUB-3011,2025-02-04,2025-03-04,MEM-4011,Camila Rueda,camila.rueda@example.com,Silver,Mystery,1,12.99,0,12.99,USD,Web,Apple Pay,Active,US,AZ,85001,5,Consistent monthly delivery.
+SUB-3012,2025-02-07,2025-03-07,MEM-4012,Bruno Salas,bruno.salas@example.com,Bronze,Sci-Fi,1,9.99,0,9.99,USD,App,Credit Card,Active,US,NM,87101,4,No complaints so far.
+SUB-3013,2025-02-10,2025-03-10,MEM-4013,Lucia Franco,lucia.franco@example.com,Gold,Fantasy,3,18.5,15%,47.18,USD,Web,PayPal,Active,US,KS,66101,5,Great variety of titles.
+SUB-3014,2025-02-13,2025-03-13,MEM-4014,Oscar Beltran,oscar.beltran@example.com,Silver,Romance,1,12.99,0,12.99,USD,Marketplace,Debit Card,Active,US,NE,68101,4,Fast shipping every time.
+SUB-3015,2025-02-16,2025-03-16,MEM-4015,Valentina Rios,valentina.rios@example.com,Bronze,Non-Fiction,1,9.99,0,9.99,USD,Web,Credit Card,Active,US,SD,57101,5,Very satisfied overall.
+SUB-3016,2025-02-19,2025-03-19,MEM-4016,Sebastian Toro,sebastian.toro@example.com,Gold,Mystery,2,18.5,10%,33.3,USD,App,Apple Pay,Active,US,ND,58101,4,Well curated selections.
+SUB-3017,2025-02-22,2025-03-22,MEM-4017,Gabriela Nino,gabriela.nino@example.com,Silver,Sci-Fi,1,12.99,0,12.99,USD,Store,Credit Card,Active,US,MN,55101,5,Excellent experience.
+SUB-3018,2025-02-25,2025-03-25,MEM-4018,Felipe Aranda,felipe.aranda@example.com,Bronze,Fantasy,1,9.99,0,9.99,USD,Web,PayPal,Active,US,WI,53201,4,Reliable service.
+SUB-3019,2025-02-28,2025-03-28,MEM-4019,Natalia Cortes,natalia.cortes@example.com,Gold,Romance,2,18.5,20%,29.6,USD,App,Debit Card,Active,US,MI,48201,5,Would subscribe again.
+SUB-3020,2025-03-03,2025-04-03,MEM-4020,Ricardo Pena,ricardo.pena@example.com,Silver,Non-Fiction,1,12.99,0,12.99,USD,Web,Credit Card,Active,US,IN,46201,4,Everything as expected.
