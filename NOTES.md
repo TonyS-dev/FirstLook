@@ -10,10 +10,16 @@
 - **Engram** (Open Source plugin): persistent memory across the session,
   used to record decisions (e.g. the skill design and scope calls) so they
   survive context resets.
+- **frontend-design** plugin (Claude Code, official): enabled for the
+  presentation-heavy work in Tasks 7a/7b (theme application, severity-mapped
+  components).
 
 ## Something that worked well
 
-In progress
+- [Aug 1, 2026] Giving the AI a concrete, checkable definition of "done"
+  (a stated test suite plus "these cases must pass") made it follow
+  instructions reliably. Task 2's `csvParser.ts` shipped correct on the
+  first pass once the 3 required test cases were named up front.
 
 ## Where the AI got something wrong, and how I noticed
 
@@ -23,6 +29,16 @@ In progress
   code.
 - [Aug 1, 2026] Overuses em dashes even without that style being requested.
   Corrected by explicitly asking to avoid them.
+- [Aug 1, 2026] Passing tests isn't proof nothing was missed. In Task 2,
+  `shadcn`'s init script silently merged its default theme into the
+  existing `index.css` instead of replacing it, leaving dead/conflicting
+  rules; the parser's first version was tolerant of arbitrary columns but
+  didn't validate malformed CSV (empty file, no header, unterminated
+  quote) or handle a leading UTF-8 BOM / duplicate headers. Both were
+  caught only by asking for a second, explicit review pass against the
+  planning docs, not by the tests that were already green. Lesson: a
+  human review pass (or asking the AI to re-verify) still matters even
+  when conditions/tests are well defined up front.
 
 
 ## What I decided to cut, and why

@@ -11,10 +11,10 @@ further.
 
 ## 2. Setup + parser (~1h)
 
-- [ ] Confirm the existing Vite + React + TS scaffold has `shadcn/ui` initialized
-- [ ] `src/lib/csvParser.ts`: parses arbitrary CSV text into `ParsedRow[]` (`Record<string, string>`), no schema assumption
-- [ ] `src/lib/csvParser.test.ts`: quoted commas inside a field, a row with a missing trailing column, a CSV with a different column set than Lakeside's
-- [ ] `src/types.ts`: `ParsedRow`
+- [x] Confirm the existing Vite + React + TS scaffold has `shadcn/ui` initialized
+- [x] `src/lib/csvParser.ts`: parses arbitrary CSV text into `ParsedRow[]` (`Record<string, string>`), no schema assumption
+- [x] `src/lib/csvParser.test.ts`: quoted commas inside a field, a row with a missing trailing column, a CSV with a different column set than Lakeside's
+- [x] `src/types.ts`: `ParsedRow`
 
 ## 3. Analysis: nulls (~1h)
 
