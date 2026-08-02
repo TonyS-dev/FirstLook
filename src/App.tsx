@@ -1,5 +1,7 @@
+import { Dashboard } from './components/Dashboard';
+
 function App() {
-  return <div id="app" />
+  return <Dashboard />
 }
 
 export default App
