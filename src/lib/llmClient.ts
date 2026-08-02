@@ -110,11 +110,10 @@ export const REPORT_INSIGHTS_JSON_SCHEMA = {
  * genuinely a distinct problem worth its own explanation); exactDuplicate
  * and identityDuplicate get at most one key each regardless of how many
  * groups/conflicts exist -- 20 duplicate-row groups is one problem
- * ("exact duplicates exist"), not 20, and the earlier one-key-per-group
- * design produced 62 near-identical narratives out of 82 total, a raw
- * table dump dressed as prose (proposal.md explicitly rules this out).
- * Omitted entirely when that report is empty, so an empty array never
- * demands a narrative for something that isn't a problem.
+ * ("exact duplicates exist"), not 20 (proposal.md explicitly rules out a
+ * raw table dump dressed as prose). Omitted entirely when that report is
+ * empty, so an empty array never demands a narrative for something that
+ * isn't a problem.
  */
 export function listRequiredFindingKeys(analysisResult: AnalysisResult): FindingKey[] {
   const keys: FindingKey[] = analysisResult.nulls.columns.map((c) => ({ kind: 'null', column: c.column }));
@@ -181,10 +180,9 @@ export function hasCompleteFindingCoverage(
  * hypothesis for a column columnLabels.ts already resolved with zero
  * inference. proposal.md is explicit ("only for the unresolved columns
  * handed to it"): the two-tier column-labeling design only works if the
- * LLM never touches a column the heuristic already labeled confidently --
- * an extra hypothesis for an already-resolved column isn't harmless
- * either, it's the same "LLM decided the scope" mistake as the finding
- * coverage bug, just on the other input.
+ * LLM never touches a column the heuristic already labeled confidently.
+ * Mirrors the scope discipline hasCompleteFindingCoverage enforces on the
+ * finding side, applied to the column-hypothesis input instead.
  */
 export function hasExactColumnHypothesisCoverage(
   unresolvedColumns: ColumnLabel[],
@@ -374,6 +372,10 @@ export function buildFallbackNarratives(
   });
 }
 
+// Builds the full LLM prompt. The coverage/scope instructions embedded in
+// the string below are load-bearing, not filler prose: they're what
+// hasCompleteFindingCoverage and hasExactColumnHypothesisCoverage check
+// the response against.
 export function buildPromptText(
   analysisResult: AnalysisResult,
   unresolvedColumns: ColumnLabel[],

@@ -56,6 +56,10 @@ export function getColumnLabel(column: string, columnLabels: ColumnLabel[]): str
   return columnLabels.find((c) => c.column === column)?.label ?? column;
 }
 
+// Splits each header into tokens and translates them via KNOWN_TOKENS.
+// `resolved` is false if even one token in the header wasn't recognized,
+// since a header is either fully understood or handed to the LLM as a
+// whole -- there's no such thing as a partially-confident label.
 export function labelColumns(headers: string[]): ColumnLabel[] {
   return headers.map((column) => {
     const tokens = column.split(/[-_\s]+/).filter((token) => token.length > 0);

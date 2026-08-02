@@ -9,8 +9,8 @@ type FileUploadProps = {
 };
 
 // Wiring only: reads the file, hands parsed rows upward. No analysis logic
-// here (architecture.md's Component responsibilities), parseCSV itself
-// makes no assumption about the column set (Task 2).
+// here (architecture.md's Component responsibilities); parseCSV itself
+// makes no assumption about the column set.
 export function FileUpload({ onParsed }: FileUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);

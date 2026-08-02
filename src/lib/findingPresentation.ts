@@ -69,6 +69,9 @@ export function groupFindingsBySeverity(
   });
 }
 
+// Critical always wins: one identity/exact duplicate group or one null in
+// a numeric-shaped column (see getFindingSeverity) makes the whole result
+// critical, even if every other finding is a mere warning.
 export function getOverallSeverity(analysisResult: AnalysisResult, numericColumns: Set<string>): Severity {
   const hasCriticalNull = analysisResult.nulls.columns.some((column) => numericColumns.has(column.column));
   if (
@@ -87,6 +90,9 @@ export function getOverallSeverity(analysisResult: AnalysisResult, numericColumn
   return hasAnyFinding ? 'warning' : 'ok';
 }
 
+// The deterministic, code-computed fact behind a finding (e.g. "12 of 500
+// rows..."), distinct from whyItMatters/whatToAsk which come from the LLM
+// or its fallback templates.
 export function describeFinding(
   finding: FindingNarrative,
   analysisResult: AnalysisResult,
@@ -141,6 +147,8 @@ function formatAffectedRows(rowIndices: number[]): string {
   return `rows ${shown.join(', ')}${suffix}`;
 }
 
+// Builds the "Affects ... rows · column: ..." caption rendered verbatim
+// under each FindingCard; a format change here is a user-visible text change.
 export function whereCaption(
   finding: FindingNarrative,
   analysisResult: AnalysisResult,

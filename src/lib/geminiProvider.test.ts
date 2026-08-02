@@ -78,8 +78,10 @@ describe('geminiProvider.getInsights', () => {
   });
 
   it('falls back when a schema-valid response merges two findings into one narrative', async () => {
-    // Real bug caught in manual testing: two real null-columns, but the
-    // model only returned one narrative that mixed both into its text.
+    // twoNullColumnsAnalysisResult requires two narratives, one per null
+    // column; the mocked response is schema-valid but returns only one,
+    // which hasCompleteFindingCoverage must catch even though zod alone
+    // would accept it.
     createMock.mockResolvedValue({
       status: 'completed',
       output_text: JSON.stringify({
@@ -96,9 +98,10 @@ describe('geminiProvider.getInsights', () => {
   });
 
   it('falls back when the response includes a hypothesis for an already-resolved column', async () => {
-    // Real bug caught in manual testing: only 1 column was unresolved, but
-    // the model returned hypotheses for 7 (or 17) columns, including
-    // several columnLabels.ts already resolved with zero inference.
+    // oneUnresolvedColumn has exactly one column needing a hypothesis
+    // (cust_seg_cd); the mocked response also includes one for cust_id,
+    // which columnLabels.ts already resolved with zero inference, and
+    // hasExactColumnHypothesisCoverage must reject it.
     const oneUnresolvedColumn: ColumnLabel[] = [
       { column: 'cust_id', label: 'Customer ID', resolved: true },
       { column: 'cust_seg_cd', label: 'Customer Seg Code', resolved: false },

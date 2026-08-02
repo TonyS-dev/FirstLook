@@ -81,16 +81,18 @@ describe('hasCompleteFindingCoverage', () => {
   });
 
   it('rejects a response that merges two column findings into one narrative', () => {
-    // csat_score and cust_seg_cd collapsed into a single narrative that
-    // only names csat_score -- exactly what an LLM did in manual testing.
+    // csat_score and cust_seg_cd each require their own narrative;
+    // collapsing both into one entry that only names csat_score must fail
+    // coverage even though the shape is otherwise schema-valid.
     const merged = completeNarratives.filter((n) => !(n.kind === 'null' && n.column === 'cust_seg_cd'));
 
     expect(hasCompleteFindingCoverage(analysisResult, merged)).toBe(false);
   });
 
   it('rejects one narrative per individual group instead of one aggregate narrative', () => {
-    // The earlier (wrong) granularity: one exactDuplicate narrative per
-    // group produces 2 entries here where exactly 1 is required.
+    // exactDuplicate must collapse to exactly one aggregate narrative
+    // regardless of group count; one narrative per group produces 2
+    // entries here where exactly 1 is required.
     const perGroup = [
       ...completeNarratives.filter((n) => n.kind !== 'exactDuplicate'),
       narrative({ kind: 'exactDuplicate', whyItMatters: 'group 1', whatToAsk: '' }),
@@ -139,7 +141,7 @@ describe('hasExactColumnHypothesisCoverage', () => {
     expect(hasExactColumnHypothesisCoverage(oneUnresolvedColumn, hypotheses)).toBe(true);
   });
 
-  it('rejects a hypothesis for an already-resolved column (the real bug: relabeling columns nobody asked about)', () => {
+  it('rejects a hypothesis for a column columnLabels.ts already resolved (the LLM must only touch unresolvedColumns)', () => {
     const hypotheses: ColumnHypothesis[] = [
       { column: 'cust_seg_cd', label: 'Customer tier code', confident: false },
       { column: 'cust_id', label: 'Customer Identifier', confident: true },

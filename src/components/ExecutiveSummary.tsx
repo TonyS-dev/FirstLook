@@ -17,11 +17,11 @@ type ExecutiveSummaryProps = {
 // single largest, most distinct thing on the page, serif to separate its
 // "verdict voice" from every section title below it (all sans). The
 // severity label is the one place a filled pill is right, not wrong: it's
-// a singular stamp on the report's headline, not a repeated card treatment
-// (that's what made the earlier all-cards-have-a-pill version read as
-// generic notification chrome). Uses the same --severity-*-foreground
-// pairs computed in index.css (verified against real WCAG contrast back
-// in Task 7a) specifically for text-on-solid-severity-color use.
+// a singular stamp on the report's headline, not a repeated card treatment,
+// which would read as generic notification chrome if every card carried
+// one. Uses the same --severity-*-foreground pairs computed in index.css
+// (verified against real WCAG contrast) specifically for
+// text-on-solid-severity-color use.
 export function ExecutiveSummary({ verdict, severity, consultantTakeaway }: ExecutiveSummaryProps) {
   return (
     <div

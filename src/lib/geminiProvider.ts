@@ -15,6 +15,10 @@ import {
 // legacy endpoint the Interactions API replaces.
 const MODEL = 'gemini-3.6-flash';
 
+// Gemini's LlmProvider implementation, using the Interactions API with a
+// JSON response_format instead of Anthropic's tool-use. Normalizes every
+// failure mode to the same `{ status: 'fallback' }` contract as
+// anthropicProvider.ts.
 export const geminiProvider: LlmProvider = {
   async getInsights(apiKey, analysisResult, unresolvedColumns, criticalFindingKeys) {
     const client = new GoogleGenAI({ apiKey });

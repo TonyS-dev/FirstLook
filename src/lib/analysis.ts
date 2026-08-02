@@ -22,6 +22,8 @@ function isNullValue(value: string): boolean {
   return normalized === '' || NULL_SENTINELS.has(normalized);
 }
 
+// Flags every occurrence of a null-sentinel value (see NULL_SENTINELS above)
+// and groups the affected row indices per column.
 export function detectNulls(rows: ParsedRow[]): NullReport {
   const statsByColumn = new Map<string, ColumnNullStats>();
 

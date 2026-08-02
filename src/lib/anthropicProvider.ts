@@ -32,6 +32,10 @@ const REPORT_INSIGHTS_TOOL: Anthropic.Tool = {
   input_schema: REPORT_INSIGHTS_JSON_SCHEMA as Anthropic.Tool.InputSchema,
 };
 
+// Anthropic's LlmProvider implementation: forces structured output via
+// tool_choice (never free-text), and normalizes every failure mode --
+// oversized estimate, network/HTTP error, max_tokens truncation, schema
+// mismatch, incomplete coverage -- to the same `{ status: 'fallback' }`.
 export const anthropicProvider: LlmProvider = {
   async getInsights(apiKey, analysisResult, unresolvedColumns, criticalFindingKeys) {
     // Skip the call entirely -- and the cost of it -- when the deterministic

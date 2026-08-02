@@ -29,12 +29,11 @@ type MastheadProps = {
   onExport?: () => void;
 };
 
-// The title + tagline are the real hero: the API key control used to be a
-// full-width row competing with them for attention before anything else on
-// the page. Now it's a small icon that opens a popover, so the first thing
-// anyone sees is the product, not a settings form. The key icon itself
-// changes color once a key is entered, the only visual cue that something
-// is configured without needing the field open.
+// The title + tagline are the real hero, not the settings control: a
+// small icon that opens a popover, instead of a full-width API key row,
+// keeps the first thing anyone sees the product, not a settings form. The
+// key icon itself changes color once a key is entered, the only visual cue
+// that something is configured without needing the field open.
 function Masthead({ apiKey, onApiKeyChange, provider, onProviderChange, onExport }: MastheadProps) {
   return (
     <header className="flex items-start justify-between gap-4 border-b-2 border-secondary pb-5">

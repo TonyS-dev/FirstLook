@@ -27,8 +27,7 @@ const FIELD_CLASS = 'rounded-none';
 // sessionStorage/cookies), but the key still travels client-side to
 // whichever provider is selected and is visible in devtools' network tab:
 // a known gap, not something this component can fix, documented in
-// README's "known gaps" (Task 8). Provider choice was hardcoded to Claude
-// in Task 6; this is where the user picks instead.
+// README's "known gaps".
 export function ApiKeyInput({ apiKey, onApiKeyChange, provider, onProviderChange }: ApiKeyInputProps) {
   return (
     <div className="flex flex-col gap-2">
