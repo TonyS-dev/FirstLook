@@ -61,17 +61,17 @@ further.
 
 ## 7b. Presentation components (~1.5h)
 
-- [ ] `ExecutiveSummary.tsx` + test: one-line verdict, shadcn `Alert`/`Card` mapped to severity variables
-- [ ] `FindingCard.tsx` + test: 3-part structure (what/why/ask) + "Where" caption, shadcn `Card`/`Badge` mapped to severity variables
-- [ ] `KickoffQuestions.tsx`: grouped by theme, no test (per Testing Strategy)
-- [ ] `TechnicalDetail.tsx`: shadcn `Accordion`, collapsed by default, no test
-- [ ] `Dashboard.tsx`, `FileUpload.tsx`, `ApiKeyInput.tsx`: wiring only, no test, manual verification
+- [x] `ExecutiveSummary.tsx` + test: one-line verdict, shadcn `Alert`/`Card` mapped to severity variables
+- [x] `FindingCard.tsx` + test: 3-part structure (what/why/ask) + "Where" caption, shadcn `Card`/`Badge` mapped to severity variables
+- [x] `KickoffQuestions.tsx`: grouped by theme, no test (per Testing Strategy)
+- [x] `TechnicalDetail.tsx`: shadcn `Accordion`, collapsed by default, no test
+- [x] `Dashboard.tsx`, `FileUpload.tsx`, `ApiKeyInput.tsx`: wiring only, no test, manual verification
 
 ## 8. Docs (~1h)
 
-- [ ] `README.md`: install, run, credentials, screenshot, known gaps
+- [x] `README.md`: install, run, credentials, screenshot, known gaps
 - [ ] `NOTES.md`: replace every "In progress" accordingly.
-- [ ] Confirm `.gitignore` covers `.env`/keys and check commit history for accidental secrets
+- [x] Confirm `.gitignore` covers `.env`/keys and check commit history for accidental secrets
 
 ---
 
