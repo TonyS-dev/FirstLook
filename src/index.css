@@ -1,12 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/source-serif-4";
+@import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.9824 0.0013 286.3757);
+  --background: oklch(0.965 0.0013 286.3757);
   --foreground: oklch(0.3211 0 0);
   --card: oklch(1.0000 0 0);
   --card-foreground: oklch(0.3211 0 0);
@@ -30,7 +32,7 @@
   --chart-4: oklch(0.5880 0.0993 245.7394);
   --chart-5: oklch(0.5905 0.1608 148.2409);
   --radius: 0.5rem;
-  --sidebar: oklch(0.9824 0.0013 286.3757);
+  --sidebar: oklch(0.965 0.0013 286.3757);
   --sidebar-foreground: oklch(0.3211 0 0);
   --sidebar-primary: oklch(0.6487 0.1538 150.3071);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
@@ -194,13 +196,18 @@ body {
    theme tokens invert in .dark, but these backgrounds don't, so reusing them would silently
    flip which text color wins per mode. Each pick is the higher-contrast option of {white, dark},
    verified against real WCAG luminance math, not eyeballed: critical 3.76:1 (white) vs 3.36:1 (dark),
-   warning 3.96:1 (dark) vs 3.19:1 (white), ok 4.15:1 (dark) vs 3.05:1 (white). None reach the 4.5:1
-   AA-normal-text tier at this saturation, only the 3:1 large-text/UI-component tier: fine for badges,
-   icons, borders; body-sized text directly on these solid colors needs a tinted-background pair instead. */
+   warning 6.60:1 (dark) vs 1.91:1 (white), ok 4.15:1 (dark) vs 3.05:1 (white). Warning actually clears
+   the 4.5:1 AA-normal-text tier now; critical/ok only reach the 3:1 large-text/UI-component tier, fine
+   for badges/icons/borders, a tinted-background pair is still needed for body text on those two.
+   --severity-warning is Tailwind's yellow-500 (oklch hue 86, #f0b100): a classic, plainly "yellow"
+   warning tone, not amber/mustard -- amber-600 (hue 58.3) sat only 33 degrees from --severity-critical's
+   red (hue 25.3) on the wheel, reading as "close to red"; yellow-500 pushes that separation to ~61
+   degrees, clearly distinct, while also landing higher-contrast against --card than either amber or
+   yellow-600 did. */
 :root {
   --severity-critical: var(--destructive);
   --severity-critical-foreground: oklch(1 0 0);
-  --severity-warning: oklch(0.666 0.179 58.318);
+  --severity-warning: oklch(0.795 0.184 86.047);
   --severity-warning-foreground: oklch(0.3211 0 0);
   --severity-ok: var(--primary);
   --severity-ok-foreground: oklch(0.3211 0 0);
@@ -216,5 +223,42 @@ body {
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Print export (window.print()): the report should read as a finished
+   document, not a screenshot of the app -- every interactive-only affordance
+   hidden, severity colors preserved. The "every finding expanded" and
+   "technical detail included" requirements are handled by Dashboard's
+   `isPrinting` flag swapping FindingGroups/TechnicalDetail to a plain,
+   always-rendered markup instead (see those files): both sit behind a
+   closed accordion panel / closed Dialog that Base UI unmounts entirely
+   while closed, which no stylesheet can reveal. */
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  /* Browsers drop background-color by default when printing; severity dots
+     and rules are load-bearing color, not decoration, so force them through. */
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  article {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* `position: sticky` and a two-column grid have no sensible meaning
+     across paginated print output -- Chrome still tries to keep the sticky
+     column pinned per page, which produced blank pages and text
+     overlapping the footer instead of one flowing document. */
+  [data-print-stack] {
+    grid-template-columns: 1fr !important;
+  }
+  [data-print-static] {
+    position: static !important;
   }
 }
