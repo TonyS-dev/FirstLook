@@ -42,6 +42,13 @@ elsewhere first. Never cut one of these.
   (see `NOTES.md`), packaged first so it's actually active for the rest of
   the build
 
+## Scope: In (added after initial proposal)
+
+- Print-to-PDF export via `window.print()` + print stylesheet, letting the
+  consultant leave the kickoff with a physical/digital copy of the assessment.
+  Added after the core was stable and after investigating (and deliberately
+  not implementing) the cross-field arithmetic check, documented in NOTES.md.
+
 ## Scope: Out
 
 - Cross-field arithmetic validation (`line_total ≈ qty × unit_price × (1 - disc_pct)`),
