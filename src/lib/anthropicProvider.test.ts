@@ -40,6 +40,7 @@ const validInsights = {
   columnHypotheses: [],
   findingNarratives: [],
   kickoffQuestionGroups: [],
+  consultantTakeaway: null,
 };
 
 beforeEach(() => {
@@ -47,10 +48,33 @@ beforeEach(() => {
 });
 
 describe('anthropicProvider.getInsights', () => {
+  it('skips the API call when the estimated response size exceeds max_tokens', async () => {
+    // 800 (overhead) + findingCount * 150 -- 100 null columns alone estimates
+    // to 15800, past the 15000 max_tokens limit, without ever calling the API.
+    const manyNullColumns: AnalysisResult = {
+      nulls: {
+        totalRows: 100,
+        columns: Array.from({ length: 100 }, (_, i) => ({
+          column: `col_${i}`,
+          nullCount: 1,
+          affectedRowIndices: [0],
+        })),
+      },
+      duplicates: { exactDuplicates: [], identityDuplicates: [] },
+      formats: { dateFindings: [], categoricalFindings: [] },
+    };
+
+    const result = await anthropicProvider.getInsights('sk-test', manyNullColumns, [], []);
+
+    expect(result.status).toBe('fallback');
+    expect(result).toMatchObject({ reason: expect.stringContaining('truncated') });
+    expect(createMock).not.toHaveBeenCalled();
+  });
+
   it('falls back on a network timeout', async () => {
     createMock.mockRejectedValue(new Error('Request timed out.'));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -58,7 +82,7 @@ describe('anthropicProvider.getInsights', () => {
   it('falls back on an HTTP 500', async () => {
     createMock.mockRejectedValue(Object.assign(new Error('Internal server error'), { status: 500 }));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -66,7 +90,7 @@ describe('anthropicProvider.getInsights', () => {
   it('falls back on insufficient quota', async () => {
     createMock.mockRejectedValue(Object.assign(new Error('Your credit balance is too low'), { status: 429 }));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -74,7 +98,7 @@ describe('anthropicProvider.getInsights', () => {
   it('falls back on an inactive API key', async () => {
     createMock.mockRejectedValue(Object.assign(new Error('Invalid API key'), { status: 401 }));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -82,15 +106,26 @@ describe('anthropicProvider.getInsights', () => {
   it('falls back when the model is not found', async () => {
     createMock.mockRejectedValue(Object.assign(new Error('model: not-a-real-model not found'), { status: 404 }));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
+  });
+
+  it('falls back with a specific reason when the response was truncated by max_tokens', async () => {
+    createMock.mockResolvedValue({
+      ...validToolUseResponse({ verdict: 'Cut off mid' }),
+      stop_reason: 'max_tokens',
+    });
+
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
+
+    expect(result).toEqual({ status: 'fallback', reason: 'Response was truncated by the max_tokens limit.' });
   });
 
   it('falls back on a 200 response with malformed/incomplete JSON (a 200 status is not proof the shape is correct)', async () => {
     createMock.mockResolvedValue(validToolUseResponse({ verdict: 'Missing every other required field' }));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -98,7 +133,7 @@ describe('anthropicProvider.getInsights', () => {
   it('returns the parsed insights on a valid structured response', async () => {
     createMock.mockResolvedValue(validToolUseResponse(validInsights));
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, [], []);
 
     expect(result).toEqual({ status: 'ok', insights: validInsights });
   });
@@ -115,7 +150,7 @@ describe('anthropicProvider.getInsights', () => {
       }),
     );
 
-    const result = await anthropicProvider.getInsights('sk-test', twoNullColumnsAnalysisResult, []);
+    const result = await anthropicProvider.getInsights('sk-test', twoNullColumnsAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -138,7 +173,7 @@ describe('anthropicProvider.getInsights', () => {
       }),
     );
 
-    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, oneUnresolvedColumn);
+    const result = await anthropicProvider.getInsights('sk-test', emptyAnalysisResult, oneUnresolvedColumn, []);
 
     expect(result.status).toBe('fallback');
   });

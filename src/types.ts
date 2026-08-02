@@ -128,6 +128,14 @@ export type LlmInsights = {
   columnHypotheses: ColumnHypothesis[];
   findingNarratives: FindingNarrative[];
   kickoffQuestionGroups: KickoffQuestionGroup[];
+  /**
+   * Optional cross-finding read (2-3 sentences): a pattern connecting two
+   * or more findings, plus a suggestion of which to raise first at
+   * kickoff, grounded in the already-computed severity (criticalFindingKeys
+   * in llmClient.ts), never a new severity judgment of the model's own.
+   * null when no genuine pattern connects the findings, not forced.
+   */
+  consultantTakeaway: string | null;
 };
 
 export type LlmResult = { status: 'ok'; insights: LlmInsights } | { status: 'fallback'; reason: string };

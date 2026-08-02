@@ -34,6 +34,7 @@ const validInsights = {
   columnHypotheses: [],
   findingNarratives: [],
   kickoffQuestionGroups: [],
+  consultantTakeaway: null,
 };
 
 beforeEach(() => {
@@ -44,7 +45,7 @@ describe('geminiProvider.getInsights', () => {
   it('falls back on a network/HTTP failure', async () => {
     createMock.mockRejectedValue(new Error('Request timed out.'));
 
-    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, []);
+    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -52,7 +53,7 @@ describe('geminiProvider.getInsights', () => {
   it('falls back when the interaction does not complete', async () => {
     createMock.mockResolvedValue({ status: 'incomplete', output_text: undefined });
 
-    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, []);
+    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -63,7 +64,7 @@ describe('geminiProvider.getInsights', () => {
       output_text: JSON.stringify({ verdict: 'Missing every other required field' }),
     });
 
-    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, []);
+    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -71,7 +72,7 @@ describe('geminiProvider.getInsights', () => {
   it('returns the parsed insights on a valid completed interaction', async () => {
     createMock.mockResolvedValue({ status: 'completed', output_text: JSON.stringify(validInsights) });
 
-    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, []);
+    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, [], []);
 
     expect(result).toEqual({ status: 'ok', insights: validInsights });
   });
@@ -89,7 +90,7 @@ describe('geminiProvider.getInsights', () => {
       }),
     });
 
-    const result = await geminiProvider.getInsights('gm-test', twoNullColumnsAnalysisResult, []);
+    const result = await geminiProvider.getInsights('gm-test', twoNullColumnsAnalysisResult, [], []);
 
     expect(result.status).toBe('fallback');
   });
@@ -113,7 +114,7 @@ describe('geminiProvider.getInsights', () => {
       }),
     });
 
-    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, oneUnresolvedColumn);
+    const result = await geminiProvider.getInsights('gm-test', emptyAnalysisResult, oneUnresolvedColumn, []);
 
     expect(result.status).toBe('fallback');
   });

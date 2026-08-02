@@ -8,22 +8,22 @@ import {
   type LlmProvider,
 } from './llmClient';
 
-// Flash tier: cheapest, and what Google AI Studio's free tier is built
+// Flash tier: what Google AI Studio's free tier is built
 // around (per the brief's own list of free-tier options). Uses the
 // Interactions API (client.interactions.create), not the older
 // generateContent + responseSchema surface -- generateContent is the
 // legacy endpoint the Interactions API replaces.
-const MODEL = 'gemini-3.5-flash';
+const MODEL = 'gemini-3.6-flash';
 
 export const geminiProvider: LlmProvider = {
-  async getInsights(apiKey, analysisResult, unresolvedColumns) {
+  async getInsights(apiKey, analysisResult, unresolvedColumns, criticalFindingKeys) {
     const client = new GoogleGenAI({ apiKey });
 
     let interaction: Awaited<ReturnType<typeof client.interactions.create>>;
     try {
       interaction = await client.interactions.create({
         model: MODEL,
-        input: buildPromptText(analysisResult, unresolvedColumns),
+        input: buildPromptText(analysisResult, unresolvedColumns, criticalFindingKeys),
         response_format: {
           type: 'text',
           mime_type: 'application/json',

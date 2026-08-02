@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { getColumnLabel } from './columnLabels';
 import type { AnalysisResult, ColumnHypothesis, ColumnLabel, FindingKey, FindingNarrative, LlmResult } from '../types';
 
 /**
@@ -15,6 +16,7 @@ export type LlmProvider = {
     apiKey: string,
     analysisResult: AnalysisResult,
     unresolvedColumns: ColumnLabel[],
+    criticalFindingKeys: FindingKey[],
   ): Promise<LlmResult>;
 };
 
@@ -38,6 +40,10 @@ export const llmInsightsSchema = z.object({
   ),
   findingNarratives: z.array(findingNarrativeSchema),
   kickoffQuestionGroups: z.array(z.object({ theme: z.string(), questions: z.array(z.string()) })),
+  // .nullable(), not .optional(): the key must be present, the value may
+  // be null (matches LlmInsights.consultantTakeaway: string | null, and
+  // the JSON Schema's type: ["string", "null"] below).
+  consultantTakeaway: z.string().nullable(),
 });
 
 // Plain JSON Schema, reused as-is by both providers: Anthropic's forced
@@ -88,8 +94,13 @@ export const REPORT_INSIGHTS_JSON_SCHEMA = {
         required: ['theme', 'questions'],
       },
     },
+    // type: ["string", "null"], not an omittable field: the key must
+    // always be present (required below), matching llmInsightsSchema's
+    // .nullable() (not .optional()) and LlmInsights.consultantTakeaway's
+    // string | null.
+    consultantTakeaway: { type: ['string', 'null'] },
   },
-  required: ['verdict', 'columnHypotheses', 'findingNarratives', 'kickoffQuestionGroups'],
+  required: ['verdict', 'columnHypotheses', 'findingNarratives', 'kickoffQuestionGroups', 'consultantTakeaway'],
 };
 
 /**
@@ -192,6 +203,39 @@ export function hasExactColumnHypothesisCoverage(
   return required.every((column) => returnedCounts.get(column) === 1);
 }
 
+// Calibrated from a real Claude Sonnet 5 response (see anthropicProvider.ts's
+// MAX_TOKENS comment): a 22-column CSV (1 column hypothesis, 22 finding
+// narratives, 4 kickoff groups, a verdict and a consultantTakeaway) measured
+// at 3485 output tokens. Backing out per-item costs from that data point:
+// ~800 tokens of fixed overhead (verdict, consultantTakeaway,
+// kickoffQuestionGroups) plus ~150 tokens per finding narrative and ~40 per
+// column hypothesis, rounded up for margin. This is a heuristic guard against
+// paying for a response we already expect to get truncated -- not a
+// guarantee, since actual narrative length varies.
+const ESTIMATED_FIXED_OVERHEAD_TOKENS = 800;
+const ESTIMATED_TOKENS_PER_FINDING = 150;
+const ESTIMATED_TOKENS_PER_HYPOTHESIS = 40;
+
+/**
+ * Estimates the LLM response size in tokens from counts we already have
+ * before ever calling the LLM (required finding keys, unresolved columns) --
+ * lets a provider skip the call entirely, and the cost of it, when the
+ * estimate already exceeds its max_tokens limit.
+ */
+export function estimateResponseTokens(
+  analysisResult: AnalysisResult,
+  unresolvedColumns: ColumnLabel[],
+): number {
+  const findingCount = listRequiredFindingKeys(analysisResult).length;
+  const hypothesisCount = unresolvedColumns.filter((c) => !c.resolved).length;
+
+  return (
+    ESTIMATED_FIXED_OVERHEAD_TOKENS +
+    findingCount * ESTIMATED_TOKENS_PER_FINDING +
+    hypothesisCount * ESTIMATED_TOKENS_PER_HYPOTHESIS
+  );
+}
+
 const EXAMPLE_LIMIT = 3;
 
 // Pre-aggregated in code, not left for the LLM to summarize from a raw
@@ -228,7 +272,11 @@ function summarizeIdentityConflicts(conflicts: { name: string; rowIndices: numbe
 // affectedRowIndices arrays: the LLM's job is narrative and column
 // hypotheses, not re-deriving facts we already computed deterministically.
 // The "Where" caption on each FindingCard reads straight from AnalysisResult.
-export function summarizeForPrompt(analysisResult: AnalysisResult, unresolvedColumns: ColumnLabel[]) {
+export function summarizeForPrompt(
+  analysisResult: AnalysisResult,
+  unresolvedColumns: ColumnLabel[],
+  criticalFindingKeys: FindingKey[],
+) {
   return {
     totalRows: analysisResult.nulls.totalRows,
     nullFindings: analysisResult.nulls.columns.map((c) => ({
@@ -256,17 +304,89 @@ export function summarizeForPrompt(analysisResult: AnalysisResult, unresolvedCol
     // no skipping, no extras. hasCompleteFindingCoverage() enforces this
     // regardless of whether the model actually follows the instruction.
     requiredFindingKeys: listRequiredFindingKeys(analysisResult),
+    // Severity is computed client-side (findingPresentation.ts's
+    // getFindingSeverity, using resolveNumericColumns), never by the LLM.
+    // Handed over here so consultantTakeaway can ground a "start here"
+    // suggestion in the real severity the UI already shows, instead of
+    // inventing its own notion of which finding matters most.
+    criticalFindingKeys,
   };
 }
 
-export function buildPromptText(analysisResult: AnalysisResult, unresolvedColumns: ColumnLabel[]): string {
-  const summary = summarizeForPrompt(analysisResult, unresolvedColumns);
+// Used when getInsights returns { status: 'fallback' } (network/HTTP
+// failure, or a response that didn't pass schema/coverage validation): the
+// computed findings still need to render, just without the LLM's
+// plain-language layer, per proposal.md's fallback design. Reuses
+// listRequiredFindingKeys so the fallback covers exactly the same findings
+// a successful call would have. Templated per kind (and per column, where
+// one applies) instead of one fixed sentence repeated for every finding:
+// the column name and problem type are already known deterministically,
+// so there's no reason the fallback text has to read as more generic than
+// the information actually available.
+export function buildFallbackNarratives(
+  analysisResult: AnalysisResult,
+  columnLabels: ColumnLabel[],
+): FindingNarrative[] {
+  return listRequiredFindingKeys(analysisResult).map((key): FindingNarrative => {
+    switch (key.kind) {
+      case 'null': {
+        const label = getColumnLabel(key.column, columnLabels);
+        return {
+          kind: 'null',
+          column: key.column,
+          whyItMatters: `Missing values in ${label} can break any analysis, report, or calculation that depends on this field being present for every row.`,
+          whatToAsk: `Can you confirm why ${label} is sometimes missing, and how these gaps should be handled?`,
+        };
+      }
+      case 'exactDuplicate':
+        return {
+          kind: 'exactDuplicate',
+          whyItMatters:
+            'Duplicate rows inflate any count or total computed from this data, such as order counts or revenue.',
+          whatToAsk: 'Are these duplicate rows expected (e.g. resubmissions), or should they be removed before analysis?',
+        };
+      case 'identityDuplicate':
+        return {
+          kind: 'identityDuplicate',
+          whyItMatters:
+            'The same person appearing under more than one ID risks splitting their history across separate records, which affects billing, contact, and reporting.',
+          whatToAsk: 'Are these the same person under different IDs, and if so, which ID should be treated as authoritative?',
+        };
+      case 'dateFormat': {
+        const label = getColumnLabel(key.column, columnLabels);
+        return {
+          kind: 'dateFormat',
+          column: key.column,
+          whyItMatters: `Multiple date formats in ${label} usually means the export was assembled from more than one system or entry method, which can break sorting or filtering on this field.`,
+          whatToAsk: `Which system(s) produced the values in ${label}, and is there more than one point of data entry?`,
+        };
+      }
+      case 'categoricalVariant': {
+        const label = getColumnLabel(key.column, columnLabels);
+        return {
+          kind: 'categoricalVariant',
+          column: key.column,
+          whyItMatters: `Inconsistent spelling or casing in ${label} causes the same category to be counted separately, understating true totals per group.`,
+          whatToAsk: `Can you confirm the standard spelling for each value in ${label}, so it can be normalized before analysis?`,
+        };
+      }
+    }
+  });
+}
+
+export function buildPromptText(
+  analysisResult: AnalysisResult,
+  unresolvedColumns: ColumnLabel[],
+  criticalFindingKeys: FindingKey[],
+): string {
+  const summary = summarizeForPrompt(analysisResult, unresolvedColumns, criticalFindingKeys);
   return (
     'Here is the computed data-quality summary for a CSV. Ground every narrative only in these facts, never invent a number.\n\n' +
     'findingNarratives is a fill-in-the-blanks task, not a free choice: it must contain EXACTLY one entry per item in requiredFindingKeys below, matching that item\'s kind and, when present, its column. Never merge two keys into one narrative. Never omit one. Never add a narrative for anything not listed in requiredFindingKeys.\n\n' +
     'For "null", "dateFormat", and "categoricalVariant" keys, use the matching entry in nullFindings/dateFormatFindings/categoricalVariantFindings for the facts. For "exactDuplicate" and "identityDuplicate" (at most one of each), write ONE narrative that summarizes the whole exactDuplicates/identityConflicts aggregate below (already computed: total count, rows/occurrences affected, a few examples) -- never one narrative per individual group or per individual name, that produces dozens of near-identical entries instead of one clear finding.\n\n' +
     'When writing a categoricalVariant narrative, the column represents multiple legitimate, distinct business categories (e.g. Home & Kitchen, Electronics, Grocery) -- do not describe that count as "redundant" or "duplicate sets", those categories are real and different from each other. The actual problem is narrower: within each category, casing/spacing varies (e.g. "HOME & KITCHEN" vs "Home & Kitchen" vs "home & kitchen" are the same category, spelled inconsistently). Describe the inconsistent spelling within categories, not the number of categories.\n\n' +
     'columnHypotheses is the same fill-in-the-blanks discipline: it must contain EXACTLY one entry per column in unresolvedColumns below, never a hypothesis for any other column. Every column not in unresolvedColumns already has a confident, human-readable label from a heuristic and needs no LLM involvement at all.\n\n' +
+    'consultantTakeaway is optional: only write one if connecting two or more of the findings above reveals a genuine pattern, never for a single isolated finding. Use plain, direct language, as simple as whyItMatters and whatToAsk elsewhere in this response -- no academic or clinical phrasing (never words like "co-occurrence", "strongly indicates", or similar). Write EXACTLY two sentences, each with one job: the first names the pattern connecting the findings and what it suggests together; the second starts with something like "If kickoff time is short," and names which finding to raise first, grounded in criticalFindingKeys below -- never invent your own notion of which finding matters most. This is reasoning about facts already given, not a new finding and not a new number. If no real pattern connects the findings, return consultantTakeaway as null instead of forcing one.\n\n' +
     JSON.stringify(summary, null, 2)
   );
 }

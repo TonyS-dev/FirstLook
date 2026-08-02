@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { hasCompleteFindingCoverage, hasExactColumnHypothesisCoverage, listRequiredFindingKeys } from './llmClient';
+import {
+  buildFallbackNarratives,
+  estimateResponseTokens,
+  hasCompleteFindingCoverage,
+  hasExactColumnHypothesisCoverage,
+  listRequiredFindingKeys,
+} from './llmClient';
 import type { AnalysisResult, ColumnHypothesis, ColumnLabel, FindingNarrative } from '../types';
 
 const analysisResult: AnalysisResult = {
@@ -159,5 +165,70 @@ describe('hasExactColumnHypothesisCoverage', () => {
     const allResolved: ColumnLabel[] = [{ column: 'cust_id', label: 'Customer ID', resolved: true }];
 
     expect(hasExactColumnHypothesisCoverage(allResolved, [])).toBe(true);
+  });
+});
+
+describe('estimateResponseTokens', () => {
+  it('combines fixed overhead with per-finding and per-hypothesis costs', () => {
+    // analysisResult has 7 required finding keys (2 null, exactDuplicate,
+    // identityDuplicate, dateFormat, 2 categoricalVariant).
+    const unresolvedColumns: ColumnLabel[] = [
+      { column: 'cust_id', label: 'Customer ID', resolved: true },
+      { column: 'cust_seg_cd', label: 'Customer Seg Code', resolved: false },
+      { column: 'chnl', label: 'Channel', resolved: false },
+    ];
+
+    expect(estimateResponseTokens(analysisResult, unresolvedColumns)).toBe(800 + 7 * 150 + 2 * 40);
+  });
+
+  it('returns just the fixed overhead when there are no findings or unresolved columns', () => {
+    const noFindings: AnalysisResult = {
+      nulls: { totalRows: 0, columns: [] },
+      duplicates: { exactDuplicates: [], identityDuplicates: [] },
+      formats: { dateFindings: [], categoricalFindings: [] },
+    };
+
+    expect(estimateResponseTokens(noFindings, [])).toBe(800);
+  });
+});
+
+describe('buildFallbackNarratives', () => {
+  const columnLabels: ColumnLabel[] = [
+    { column: 'csat_score', label: 'CSAT Score', resolved: true },
+    { column: 'cust_seg_cd', label: 'Customer Seg Code', resolved: false },
+    { column: 'order_dt', label: 'Order Date', resolved: true },
+    { column: 'prod_cat', label: 'Product Category', resolved: true },
+    { column: 'currency', label: 'Currency', resolved: true },
+  ];
+
+  it('covers exactly the same keys listRequiredFindingKeys does', () => {
+    const narratives = buildFallbackNarratives(analysisResult, columnLabels);
+
+    expect(hasCompleteFindingCoverage(analysisResult, narratives)).toBe(true);
+  });
+
+  it('mentions the translated column label in null/dateFormat/categoricalVariant text, not the raw header', () => {
+    const narratives = buildFallbackNarratives(analysisResult, columnLabels);
+
+    const csatNarrative = narratives.find((n) => n.kind === 'null' && n.column === 'csat_score');
+    expect(csatNarrative?.whyItMatters).toContain('CSAT Score');
+    expect(csatNarrative?.whyItMatters).not.toContain('csat_score');
+
+    const dateNarrative = narratives.find((n) => n.kind === 'dateFormat');
+    expect(dateNarrative?.whatToAsk).toContain('Order Date');
+
+    const categoricalNarrative = narratives.find((n) => n.kind === 'categoricalVariant' && n.column === 'prod_cat');
+    expect(categoricalNarrative?.whyItMatters).toContain('Product Category');
+  });
+
+  it('gives exactDuplicate and identityDuplicate distinct, non-generic text', () => {
+    const narratives = buildFallbackNarratives(analysisResult, columnLabels);
+
+    const exactDuplicate = narratives.find((n) => n.kind === 'exactDuplicate');
+    const identityDuplicate = narratives.find((n) => n.kind === 'identityDuplicate');
+
+    expect(exactDuplicate?.whyItMatters).toContain('Duplicate rows');
+    expect(identityDuplicate?.whyItMatters).toContain('more than one ID');
+    expect(exactDuplicate?.whyItMatters).not.toBe(identityDuplicate?.whyItMatters);
   });
 });

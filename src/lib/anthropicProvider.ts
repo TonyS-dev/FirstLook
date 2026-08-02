@@ -1,6 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import {
   buildPromptText,
+  estimateResponseTokens,
   hasCompleteFindingCoverage,
   hasExactColumnHypothesisCoverage,
   llmInsightsSchema,
@@ -10,17 +11,20 @@ import {
 
 // Client-side by design: the project has no backend, whoever runs the
 // app supplies their own key via ApiKeyInput.tsx, never committed.
-// Haiku 4.5 for now (cheapest, this task doesn't need thinking or a large
-// context window). Task 7b's ApiKeyInput.tsx will let the user pick the
-// model instead of hardcoding one.
-const MODEL = 'claude-haiku-4-5';
+// Sonnet 5 for now (more capable than Haiku 4.5).
+const MODEL = 'claude-sonnet-5';
+
+// Worst-case realistic estimate is ~4000 tokens (a ~20-column CSV where every
+// column is unresolved AND has a finding) -- see estimateResponseTokens's
+// comment in llmClient.ts for the token math. 15000 gives extra headroom.
+const MAX_TOKENS = 15000;
 
 const REPORT_INSIGHTS_TOOL_NAME = 'report_insights';
 
 const REPORT_INSIGHTS_TOOL: Anthropic.Tool = {
   name: REPORT_INSIGHTS_TOOL_NAME,
   description:
-    'Report the plain-language verdict, column hypotheses, finding narratives, and kickoff questions for this CSV data quality assessment.',
+    'Report the plain-language verdict, column hypotheses, finding narratives, kickoff questions, and optional consultant takeaway for this CSV data quality assessment.',
   // REPORT_INSIGHTS_JSON_SCHEMA is a valid JSON Schema (also used as-is by
   // Gemini's response_format.schema), but Anthropic's InputSchema type
   // wants a literal "object" and mutable arrays; a plain object literal
@@ -29,23 +33,43 @@ const REPORT_INSIGHTS_TOOL: Anthropic.Tool = {
 };
 
 export const anthropicProvider: LlmProvider = {
-  async getInsights(apiKey, analysisResult, unresolvedColumns) {
+  async getInsights(apiKey, analysisResult, unresolvedColumns, criticalFindingKeys) {
+    // Skip the call entirely -- and the cost of it -- when the deterministic
+    // counts already say the response won't fit in MAX_TOKENS, rather than
+    // paying for a response that's just going to get cut off anyway.
+    const estimatedTokens = estimateResponseTokens(analysisResult, unresolvedColumns);
+    if (estimatedTokens > MAX_TOKENS) {
+      return {
+        status: 'fallback',
+        reason: `Estimated response size (${estimatedTokens} tokens) would be truncated by the max_tokens limit.`,
+      };
+    }
+
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 
     let response: Anthropic.Message;
     try {
       response = await client.messages.create({
         model: MODEL,
-        max_tokens: 2048,
+        max_tokens: MAX_TOKENS,
         tools: [REPORT_INSIGHTS_TOOL],
         tool_choice: { type: 'tool', name: REPORT_INSIGHTS_TOOL_NAME },
-        messages: [{ role: 'user', content: buildPromptText(analysisResult, unresolvedColumns) }],
+        messages: [
+          { role: 'user', content: buildPromptText(analysisResult, unresolvedColumns, criticalFindingKeys) },
+        ],
       });
     } catch (error) {
       return {
         status: 'fallback',
         reason: error instanceof Error ? error.message : 'Unknown network/HTTP error.',
       };
+    }
+
+    // Must be checked before parsing: a max_tokens cutoff truncates the
+    // tool_use input mid-JSON, which would otherwise surface as an opaque
+    // "did not match the expected schema" fallback instead of the real cause.
+    if (response.stop_reason === 'max_tokens') {
+      return { status: 'fallback', reason: 'Response was truncated by the max_tokens limit.' };
     }
 
     const toolUseBlock = response.content.find((block) => block.type === 'tool_use');
