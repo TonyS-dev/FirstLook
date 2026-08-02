@@ -70,7 +70,7 @@ further.
 ## 8. Docs (~1h)
 
 - [x] `README.md`: install, run, credentials, screenshot, known gaps
-- [ ] `NOTES.md`: replace every "In progress" accordingly.
+- [x] `NOTES.md`: replace every "In progress" accordingly.
 - [x] Confirm `.gitignore` covers `.env`/keys and check commit history for accidental secrets
 
 ---

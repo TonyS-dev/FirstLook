@@ -26,12 +26,17 @@
 
 ## What I decided to cut, and why
 
-- Cross-field arithmetic validation (`line_total ≈ qty × unit_price × (1 - disc_pct)`): left as an unimplemented stretch, documented in `openspec/proposal.md`.
+- [Aug 2, 2026] Cross-field arithmetic validation (`line_total ≈ qty × unit_price × (1 - disc_pct)`): investigated a weighted regex + AI-Assistant hybrid to resolve which of the CSV's numeric columns actually play the three roles the formula needs (quantity, unit price, discount %), since column names alone aren't reliable enough to tell them apart from other numeric columns among the full 22. Regex and the AI-Assistant would each score candidate role assignments, and only a combination where all three roles clear a combined weight threshold would proceed to the actual check. Stopped once I saw the failure mode this creates: a wrong role guess doesn't surface as "couldn't identify the columns," it surfaces as a false "line_total is wrong" finding, built on a role hypothesis that was only ever the highest-scoring candidate, never confirmed. With several numeric columns to choose from, there's more combinatorial room for three wrongly-guessed roles to fail the arithmetic check than for three correctly-guessed roles to pass it by chance, so the approach is structurally biased toward generating false "this data is wrong" findings, exactly the failure mode the project's own non-negotiable (never assert something as broken without confirmed evidence) exists to prevent. Left unimplemented for that reason, not for lack of time; documented as a stretch in `openspec/proposal.md`.
 
 ## Time spent
 
-In progress
+- [Aug 1-2, 2026] ~50min of upfront planning before the first commit, then ~8h of tracked development time (WakaTime) split across two sessions. Roughly 9h15m total from kickoff to ship, breaks excluded.
 
 ## What I'd do with two more days
 
-In progress
+- Investigate the cross-field arithmetic check (line_total ≈ qty × unit_price × (1 - disc_pct)) further rather than implement it as-is: I explored a hybrid approach (LLM proposes candidate columns by name, code verifies the formula against real data) but found it has a structural bias toward false positives. A wrong role guess looks identical to a real data error, and there are more ways to misidentify 3 ambiguous numeric roles than to guess them right. I'd want a second day just to validate the false-positive rate
+  against several real CSVs before trusting it enough to ship.
+
+- Add a "preview normalized" view for format findings (dates, categorical casing): before/after on a sample of rows, but only after the client confirms the target format at kickoff, since picking a "correct" spelling myself would mean inventing a business decision that isn't mine to make.
+
+- Start moving toward a real backend, though full persistence wouldn't fit in two days: today the app is single-session, nothing survives closing the tab. Two days would be enough to sketch the shape of it (what would need to persist per client, how the API key would move server-side instead of being supplied per consultant), not to ship it. The real motivation: compare a client's data quality across two exports months apart, or gain insights across multiple clients (which industries tend to have messier exports, which problems recur most often), neither of which is possible without storage that doesn't exist today.
